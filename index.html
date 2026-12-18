@@ -55,6 +55,7 @@ const norm=()=>{if(!S.l0)S.l0=Date.now();if(S.cz===undefined){let c=0;S.ships.sl
 let cid=null,cdb=null,cst="local",cT=0,pb=0,QT=0,cs2="";
 const ctx=()=>({local:"Guardado solo en este dispositivo",wait:"Conectando con tu cuenta...",cloud:"Progreso guardado en tu cuenta",err:"No se pudo guardar en tu cuenta (se mantiene en este dispositivo)"})[cst];
 const stat=()=>{const e=document.getElementById("cs");if(e)e.textContent=ctx()};
+let APV="";const vvt=()=>APV?"Versión "+APV.replace(/^v/,""):"",vvs=()=>{const e=document.getElementById("vv");if(e)e.textContent=vvt()};
 let bkt=+(localStorage.getItem("fe1bt")||0);
 function idb(f){return new Promise((res,rej)=>{try{const r=indexedDB.open("fe1b",1);r.onupgradeneeded=()=>r.result.createObjectStore("b");r.onsuccess=()=>{try{res(f(r.result))}catch(e){rej(e)}};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 function bk(){bkt=Date.now();try{const nid=S.nid||0;localStorage.setItem("fe1bt",bkt);if(nid<(+localStorage.getItem("fe1bn")||0))return;const c=(+localStorage.getItem("fe1bc")||0)+1,js=JSON.stringify(S),ts=bkt;localStorage.setItem("fe1bn",nid);localStorage.setItem("fe1bc",c);idb(db=>db.transaction("b","readwrite").objectStore("b").put({ts,js,nid},"s"+(c%3))).catch(()=>{})}catch(e){}}
@@ -303,7 +304,7 @@ function draw(){if(QT)return;uh();chk();sy();let h="";[0,1,2,3,4,5].forEach(i=>$
 const rm0=S.ms.find(x=>x.i==rv);if(rm0&&rm0.en&&rm0.enc&&!rm0.dec){$("#a").innerHTML=rview(rm0);return}
 if(tab==0&&L){$("#a").innerHTML=mview();return}
 if(!tab){const cap=S.test?100:10;
-h+=`<div class="m" id="cs">${ctx()}</div>`;
+h+=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div class="m" id="cs">${ctx()}</div><div class="m" id="vv" style="flex:none;text-align:right;white-space:nowrap">${vvt()}</div></div>`;
 if(msg)h+=`<div class="c">${msg}</div>`;
 const nx=(slx()+1)*slm()+new Date().getTimezoneOffset()*6e4,rn2=Math.min(Math.floor((S.rub||0)/100),Math.max(0,1000-S.bonus));h+=`<div class="c"><div class="r" style="justify-content:space-between"><b>📦 Contenedores disponibles: ${F(S.bonus)} / 1.000</b><b>⚙️ Escombros totales: ${F(S.rub||0)} / 100.000</b><b>🛸 Partes de hallazgo: ${F(S.pi||0)} / 1.000</b></div><div class="m" style="margin:6px 0">${S.bonus>=1000?"Inventario lleno.":`Próximo reparto en <b data-e="${nx}">${tf(nx-Date.now())}</b> (+${pjv().n} 📦)`}</div><div class="r"><button class="p" onclick="opm(1)" ${S.bonus>=1?"":"disabled"}>Abrir 1</button><button onclick="opm(10)" ${S.bonus>=10?"":"disabled"}>Abrir 10</button><button onclick="opm(S.bonus)" ${S.bonus?"":"disabled"}>Abrir todos</button></div><div class="r" style="margin-top:8px"><button onclick="rca()" ${rn2?"":"disabled"}>Canjear escombros${rn2?" (+"+F(rn2)+" 📦 · gasta "+F(rn2*100)+" ⚙️)":""}</button></div>${S.last?`<p style="margin:8px 0 0">Última pieza: <b>${lbl(S.last)}</b><br><span class="m">${ds(S.last)}</span></p>`:""}</div>`;h+=S.an.map((a,i)=>`<div class="c"><b>🔁 Automatización</b><br><span class="m">${a.t}</span><div class="r" style="margin-top:6px"><button onclick="ano(${i})">Entendido</button></div></div>`).join("");h+='<h2 id="mh">Misiones</h2>'+capW()+'<div class="r" style="margin-bottom:8px"><button onclick="L={k:\'e\',r:0,fl:[{s:[],f:0}]};draw();scrollTo(0,0)">Explorar 🔎</button><button onclick="L={k:\'c\',r:0,fl:[{s:[],f:0}]};draw();scrollTo(0,0)">Combatir ⚔️</button><button onclick="L={k:\'h\',r:0,fl:[{s:[],f:0}]};draw();scrollTo(0,0)">Hallazgo 🛸</button></div>';
 if(!S.ms.length)h+=`<p class="m">No hay misiones en curso. Lanza una exploración o un combate.</p>`;
@@ -336,7 +337,9 @@ document.addEventListener("gesturestart",e=>e.preventDefault());let _lt=0;docume
 <script>
 /* App instalable: modo sin conexión + almacenamiento protegido. Solo actúa cuando se sirve por http(s) fuera de claude.ai. */
 (function(){try{if(window.claude||!/^https?:/.test(location.protocol))return;
-if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+if("serviceWorker"in navigator){var sw=navigator.serviceWorker,pv=function(){if(sw.controller)sw.controller.postMessage("version")};
+sw.addEventListener("message",function(e){if(e.data&&typeof e.data.v=="string"){APV=e.data.v;vvs()}});sw.startMessages&&sw.startMessages();sw.addEventListener("controllerchange",pv);pv();
+window.addEventListener("load",function(){sw.register("sw.js").catch(function(){})})}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}})();
 </script>
 </body></html>
