@@ -1,6 +1,6 @@
 /* Service worker de Fusion Fleet: permite jugar sin conexión.
    Para publicar una versión nueva del juego, cambia el número de VERSION. */
-const VERSION = "v6";
+const VERSION = "v7";
 const CACHE = "fusionfleet-" + VERSION;
 const ARCHIVOS = [
   "./", "./index.html", "./manifest.webmanifest",
