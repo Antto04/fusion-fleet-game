@@ -3,7 +3,7 @@
  * Ranking universal (modo libre):
  *   POST /rank         -> guarda (o actualiza) la puntuación de un jugador y devuelve la clasificación.
  *                         Si no se envía id/nombre/puntuación, solo devuelve la clasificación.
- *   POST /delete       -> borra la fila de un jugador del ranking universal (su "id" secreto).
+ *   POST /delete       -> borra a un jugador (su "id" secreto) del ranking universal y del multijugador.
  *
  * Modo multijugador (PVP), ver PVP-protocolo.md:
  *   POST /pvp/def      -> guarda la flotilla defensora del jugador.
@@ -280,7 +280,14 @@ export default {
 
         if (url.pathname === "/delete") {
           if (!id) return json({ error: "Falta el identificador." }, 400);
-          await env.DB.prepare("DELETE FROM ranking WHERE id = ?").bind(id).run();
+          // Borra al jugador del ranking universal y, si lo hubiera, del modo multijugador.
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM ranking WHERE id = ?").bind(id),
+            env.DB.prepare("DELETE FROM pvp_def WHERE id = ?").bind(id),
+            env.DB.prepare("DELETE FROM pvp_att WHERE id = ? OR rid = ?").bind(id, id),
+            env.DB.prepare("DELETE FROM pvp_pts WHERE id = ?").bind(id),
+            env.DB.prepare("DELETE FROM pvp_flt WHERE id = ?").bind(id),
+          ]);
           return json({ ok: true });
         }
 
