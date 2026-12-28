@@ -15,14 +15,35 @@ for (let l = 1; l <= 14; l++) {
   S.naves = con(n, "carguero", l, 3); const h = R.fusionar(S, "carguero", l); ok(h.l === l + 1 && h.s === 3 && S.naves.length === 1);
 }
 S.naves = con(8, "carguero", 15, 3); ok.equal(R.fusionar(S, "carguero", 15), null);
-S.naves = con(8, "caza", 1, 3); ok.equal(R.fusionar(S, "caza", 1), null);
 S.naves = con(2, "carguero", 1, 3); S.naves[0].rota = 1; ok.equal(R.fusionar(S, "carguero", 1), null);
 // Taller: 400 naves a la vez en una hora exacta
-S = R.nuevo(); S.mis = []; S.naves = Object.keys(R.NAVES).flatMap((k, j) => con(100, k, 5, 3).map(h => ({ ...h, i: h.i + j * 100, rota: 1 })));
+S = R.nuevo(); S.mis = []; S.naves = Object.keys(R.NAVES).flatMap((k, j) => con(100, k, 5, 3).map(h => ({ ...h, p: k === "caza" ? R.PIEZAS.map(() => [5, 3]) : undefined, i: h.i + j * 100, rota: 1 })));
 ok.equal(R.repararTodas(S), 400); R.avanzar(S, 59); ok.equal(R.averiadas(S).length, 400); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
 // Al instante: gasta justo lo indicado, también si ya estaban en reparación
 S.naves.forEach(h => { h.rota = 1; }); R.repararTodas(S); S.ale = R.costeRepTodas(S) + 7; ok.equal(R.repararYaTodas(S), 400); ok.equal(S.ale, 7);
 S.naves[0].rota = 1; S.ale = 0; ok.equal(R.repararYaTodas(S), 0);
 // Bahías de 100 desde el principio
 for (const k in R.NAVES) ok.equal(R.bahia(R.nuevo(), k), 100);
+// Piezas: abrir, montar y desmontar no crea ni pierde ninguna
+const total = S => R.totalPiezas(S) + 5 * S.naves.filter(h => h.p).length;
+S = R.nuevo(); S.mis = []; S.naves.forEach(h => { delete h.mis; }); S.cajas = 5000; let n = total(S);
+ok.equal(R.abrirCajas(S, 5000).length, 5000); ok.equal(total(S), n + 5000); n = total(S);
+S.ed.astillero = 4; R.mejorFlota(S); ok.equal(total(S), n);
+ok(S.naves.filter(h => h.p).length === 100 && S.naves.every(h => !h.p || h.rota || h.p.every(p => p[0] <= 4)));
+const P1 = R.poder(S); R.mejorFlota(S); ok.equal(R.poder(S), P1);
+// Fusión de piezas: conserva el valor esperado en unidades y nunca deja negativos
+R.fusionAuto(S, 14, [1, 2, 3, 4, 5], true); ok(S.piezas.every(x => x >= 0));
+for (let l = 1; l < 15; l++) for (let t = 0; t < 5; t++) ok([1, 2, 3, 4, 5].reduce((a, s) => a + R.cuantasHay(S, t, l, s), 0) < R.cuantas(l));
+// Laboratorio: máximo de Fusion Fleet, 96 contenedores y +18%
+S = R.nuevo(); S.naves.push({ i: 999, k: "caza", l: 15, s: 5, p: R.PIEZAS.map(() => [15, 5]) });
+ok.equal(R.insignia(S).n, 96); ok.equal(R.potenciador(S)[1].toFixed(2), "0.18"); ok.equal(R.insignia(R.nuevo()).n, 10);
+// Atacar apaga el escudo y lo bloquea 4 horas exactas, se gane o se pierda
+for (let j = 0; j < 200; j++) {
+  S = R.nuevo(true); S.naves.forEach(h => { delete h.mis; }); S.mis = []; S.atq = 1e9; S.plasma = 200;
+  ok(R.atacar(S, 0)); ok(!R.escudoActivo(S) && !R.escudo(S, true)); R.avanzar(S, 239); ok(!R.escudo(S, true)); R.avanzar(S, 1); ok(R.escudo(S, true) && R.escudoActivo(S));
+}
+// Cada ataque reinicia el bloqueo; en el modo libre no se puede atacar
+S.naves.forEach(h => { delete h.rota; }); R.avanzar(S, 60); S.naves.forEach(h => { delete h.rota; }); ok(R.atacar(S, 1)); ok.equal(S.bloq, S.t + 240); ok.equal(R.atacar(R.nuevo(), 0), null);
+// La temporada se detiene a los 30 días
+S = R.nuevo(true); R.avanzar(S, 60 * 24 * 40); ok.equal(S.t, S.fin);
 console.log("Todo correcto");

@@ -4,6 +4,8 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 
 ## Decidido
 
+- **Juego nuevo**, aparte de Fusion Fleet. No comparte partidas, guardado ni ranking.
+- **Atacar a otro jugador apaga el escudo e impide encenderlo durante 4 horas**, se gane o se pierda. Cada ataque reinicia el plazo.
 - **Dos modos:** libre, con progreso permanente, y online por temporadas de un mes, que empieza de cero cada vez. Se mantienen ligas y ranking.
 - **Cazas:** nave principal para expediciones, ataque y defensa. Se montan con cinco piezas, como hasta ahora.
 - **Cargueros, exploradores y acorazados:** 15 niveles, naves enteras (sin piezas), creadas con materias.
@@ -16,6 +18,15 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - **Bahías:** 100 naves por tipo. El taller admite 500, así que cabe toda la flota.
 - **⚙️ Taller:** "Reparar todas" arregla toda la flota a la vez en una hora, gratis. Con aleaciones, al instante; el coste depende del nivel.
 - **Plasma y aleaciones:** los traen los cargueros.
+
+## Traído de Fusion Fleet
+
+- Piezas: cinco tipos, 15 niveles, 5 estrellas, con las mismas tablas y pesos.
+- Contenedores de piezas: 100 al empezar y 10 cada hora; también por 100 escombros.
+- Fusión manual y automática, con sus escombros.
+- Laboratorio: Proyecto Insignia (hasta 96 contenedores por hora) y Potenciador de flota. Aquí eligen solos tus mejores piezas, porque no se gastan.
+- Ligas: mismos nombres, umbrales, imágenes y cálculo de poder (100 mejores cazas con potenciador).
+- Imágenes de piezas, cazas, contenedor, sectores y ligas.
 
 ## Contenedores de naves
 
@@ -39,6 +50,11 @@ Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%
 - Cada nivel del taller abarata un 3% la reparación instantánea, porque la hora y las 500 plazas son fijas.
 - Si no hay aleaciones para todas, se reparan primero las naves más fuertes.
 
+- El astillero limita el nivel de las piezas que se montan. Las de nivel superior se guardan, se fusionan o sirven en el laboratorio.
+- Un propulsor más rápido acorta los viajes; un escaneo mejor reduce las averías.
+- Atacar exige 3 naves listas; máximo 10 ataques al día. Una victoria da el 30% de los recursos del rival si no tiene escudo.
+- En el modo online llega un ataque cada 8-16 horas. La temporada dura 30 días de juego.
+
 ## Aleaciones
 
 | Nivel | Reparar un caza | Reparar un acorazado | Trae un carguero de 3★ |
@@ -52,29 +68,31 @@ Costes con el taller a nivel 1; carga por viaje a un sector igual al nivel. El j
 
 ## Ritmo medido
 
-`node planeta/simular.js 30 60`: 60 partidas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00.
+`node planeta/simular.js 30 40`: 40 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00. Poder medio y liga que le corresponde.
 
-| Día | Centro de mando | Media de los otros edificios (aprox.) |
-|---|---|---|
-| 1 | 2,3 | 1,9 |
-| 7 | 8,4 | 7,8 |
-| 14 | 11,6 | 11,2 |
-| 21 | 13,5 | 13,0 |
-| 30 | 14,9 | 14,3 |
+| Día | Centro de mando | Otros edificios | Poder | Liga |
+|---|---|---|---|---|
+| 1 | 2,5 | 1,9 | 6.788 | Sin liga |
+| 3 | 4,4 | 3,9 | 58.444 | Sin liga |
+| 7 | 9,5 | 9,1 | 383.783 | Sin liga |
+| 14 | 12,9 | 12,4 | 1.399.893 | Pilotos de bronce |
+| 21 | 14,0 | 13,8 | 2.702.085 | Pilotos de plata |
+| 30 | 15,0 | 14,8 | 3.977.397 | Pilotos de oro |
 
-Un jugador constante llega casi al máximo al final de la temporada. Es una estimación con reglas de decisión sencillas: hay que contrastarla con partidas reales. Para el modo libre los tiempos deberían ser más largos.
+Es una estimación con decisiones sencillas: hay que contrastarla con partidas reales.
 
-**Pendiente de equilibrar:** desde el día 21 sobran escombros.
+## Falta
 
-## Fuera del prototipo
-
-Piezas y fusión de los cazas, laboratorio, mundos explorables, ligas, ranking, ataques reales entre jugadores, cuenta en la nube y torretas.
+- Servidor: jugadores reales, ranking y cuenta en la nube. Los rivales actuales son simulados.
+- Mundos explorables, hallazgos y rescates.
+- Automatización de misiones.
+- Ilustraciones de cargueros, exploradores y acorazados al estilo de los cazas: ahora son dibujos vectoriales.
+- Reloj acelerado: se quitará al publicar.
 
 ## Por decidir
 
-1. ¿El escudo se apaga al atacar a otro jugador? Si no, quien tenga plasma suficiente nunca pierde recursos.
+1. Nombre del juego.
 2. ¿Torretas como edificio propio, además del escudo?
-3. ¿Es un juego nuevo o sustituirá a Fusion Fleet, conservando las partidas del modo libre?
 
 ## Archivos
 
@@ -83,3 +101,4 @@ Piezas y fusión de los cazas, laboratorio, mundos explorables, ligas, ranking, 
 - `simular.js`: medición del ritmo. `pruebas.js`: comprobación de las reglas.
 
 El prototipo guarda su partida con una clave propia y no toca las de Fusion Fleet.
+- `img/`: imágenes extraídas de Fusion Fleet.
