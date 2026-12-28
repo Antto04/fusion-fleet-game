@@ -10,7 +10,7 @@
   ];
   const PIEZAS = ["Propulsor", "Motor", "Chasis", "Alas", "Electrónica"], DATO = ["Velocidad", "Ataque", "Vida", "Esquive", "Escaneo"];
   const PESOS_NIVEL = [100, 90, 80, 70, 60, 18, 16, 14, 12, 10, 5, 4, 3, 2, 1];
-  const LIGAS = [["Sin liga", 0], ["Pilotos de bronce", 1e6], ["Pilotos de plata", 2e6], ["Pilotos de oro", 3e6], ["Comandantes de platino", 4e6], ["Comandantes de diamante", 5e6], ["Piratas espaciales", 6e6], ["Destructores supremos", 7e6]];
+  const LIGAS = [["Novatos de hierro", 0], ["Pilotos de bronce", 1e6], ["Pilotos de plata", 2e6], ["Pilotos de oro", 3e6], ["Comandantes de platino", 4e6], ["Comandantes de diamante", 5e6], ["Piratas espaciales", 6e6], ["Destructores supremos", 7e6]];
   const ESCANEO = [52, 54, 56, 58, 60, 63, 66, 69, 72, 75, 80, 85, 90, 95, 100];
   const PESOS = [100, 60, 30, 15, 5];          // estrellas, y nivel dentro de cada subgrupo
   const MULT = [0.5, 0.75, 1, 1.1, 1.2];       // multiplicador por estrellas
@@ -29,9 +29,8 @@
   ];
   const EDIFICIOS = {
     mando: { n: "Centro de mando", esc: 160, ale: 25, min: 8, d: "Limita el nivel de los demás edificios y amplía los almacenes" },
-    astillero: { n: "Astillero", esc: 130, ale: 20, min: 7, d: "Su nivel es el máximo de las piezas y naves que puedes usar" },
     planta: { n: "Planta de procesamiento", esc: 120, ale: 18, min: 6, d: "Convierte materias en contenedores de naves" },
-    taller: { n: "Taller", esc: 90, ale: 15, min: 5, d: "Repara la flota; cada nivel abarata un 3% la reparación instantánea" },
+    taller: { n: "Taller", esc: 90, ale: 15, min: 5, d: "Repara toda la flota a la vez" },
     escudo: { n: "Escudo planetario", esc: 110, ale: 22, min: 6, d: "Consume plasma; evita robos y refuerza la defensa" }
   };
   const MISIONES = {
@@ -63,7 +62,7 @@
   function nuevo(online) {
     const S = {
       v: 1, t: 0, id: 1, esc: 600, ale: 60, plasma: 90, mat: [180, 0, 0],
-      ed: { mando: 1, astillero: 1, planta: 1, taller: 1, escudo: 1 },
+      ed: { mando: 1, planta: 1, taller: 1, escudo: 1 },
       escudoOn: true, obras: [], cont: [], mis: [], naves: [], diario: []
     };
     completar(S);
@@ -78,6 +77,11 @@
   function completar(S) {
     if (!S.piezas) S.piezas = Array(375).fill(0);
     if (S.cajas === undefined) S.cajas = 100;
+    if (S.ed.astillero) {                       // el astillero ya no tiene niveles: se devuelve la obra en curso
+      const o = S.obras.find(x => x.k === "astillero"), f = Math.pow(1.7, S.ed.astillero - 1);
+      if (o) { S.esc += Math.round(130 * f); S.ale += Math.round(20 * f); S.obras = S.obras.filter(x => x !== o); }
+      delete S.ed.astillero;
+    }
     if (S.bloq === undefined) S.bloq = 0;
     if (S.pmax === undefined) S.pmax = 0;
     if (S.puntos === undefined) S.puntos = 0;
@@ -99,16 +103,16 @@
     if (typeof k === "number") S.mat[k] = Math.min(Math.max(t.mat, S.mat[k]), S.mat[k] + n);
     else S[k] = Math.min(Math.max(t[k], S[k]), S[k] + n);
   }
-  const BAHIA = 100, TALLER = 500, HORA_TALLER = 60;
+  const BAHIA = 100, TALLER = 500;
   const bahia = () => BAHIA;
   const ocupadas = (S, k) => S.naves.filter(h => h.k === k).length + S.cont.filter(c => c.k === k).length;
-  const lista = (S, h) => !h.rota && !h.mis && h.l <= S.ed.astillero;
+  const lista = (S, h) => !h.rota && !h.mis;
   const cupoMis = S => 2 + Math.floor(S.ed.mando / 3);
   const cupoObras = S => S.ed.mando >= 5 ? 2 : 1;
   const cupoPlanta = S => 1 + Math.floor(S.ed.planta / 4);
   const gastoEscudo = S => 4 + 2 * S.ed.escudo;             // plasma por hora
   const escudoActivo = S => S.escudoOn && S.plasma > 0;
-  const bonusEscudo = S => 0.05 + 0.01 * (S.ed.escudo - 1);  // defensa: del 5% al 19%
+  const bonusEscudo = S => 0.06 + 0.01 * (S.ed.escudo - 1);  // defensa: del 6% al 20%
 
   // Edificios
   const costeObra = (k, l) => {
@@ -129,6 +133,17 @@
     if (puedeObra(S, k)) return false;
     const c = costeObra(k, S.ed[k]);
     S.esc -= c.esc; S.ale -= c.ale; S.obras.push({ k, t0: S.t, t1: S.t + c.min }); return true;
+  }
+
+  // Qué da un edificio a cierto nivel, para comparar antes de mejorar
+  function efectos(S, k, l) {
+    const X = { ...S, ed: { ...S.ed, [k]: l } }, t = topes(X);
+    return {
+      mando: () => [["Rutas de misión", cupoMis(X)], ["Obras a la vez", cupoObras(X)], ["Almacén de escombros", t.esc], ["Almacén de aleaciones", t.ale], ["Almacén de cada materia", t.mat]],
+      planta: () => [["Líneas de producción", cupoPlanta(X)], ["Tiempo de fabricación", Math.round(100 * Math.pow(0.95, l - 1)) + "%"], ["Naves de nivel", MATERIAS.filter(m => l >= m.planta).pop().rango.replace(/^.*-/, "hasta ")]],
+      taller: () => [["Reparar toda la flota", minTaller(X) + " min"], ["Coste al instante", 100 - 3 * (l - 1) + "%"]],
+      escudo: () => [["Defensa extra", Math.round(bonusEscudo(X) * 100) + "%"], ["Depósito de plasma", t.plasma], ["Gasto de plasma por hora", gastoEscudo(X)]]
+    }[k]();
   }
 
   // Planta: se elige el tipo de nave; nivel y estrellas salen al azar
@@ -192,10 +207,10 @@
     return n;
   }
 
-  // Astillero: los cazas se montan con cinco piezas que no superen su nivel
+  // Astillero: no tiene niveles, admite cualquier pieza desde el principio
   const orden = (S, t) => {
     const r = [];
-    for (let l = 1; l <= S.ed.astillero; l++) for (let s = 1; s <= 5; s++) { const n = cuantasHay(S, t, l, s); if (n) r.push({ l, s, n, v: valor(t, l, s) }); }
+    for (let l = 1; l <= NIVEL_MAX; l++) for (let s = 1; s <= 5; s++) { const n = cuantasHay(S, t, l, s); if (n) r.push({ l, s, n, v: valor(t, l, s) }); }
     return r.sort((a, b) => b.v - a.v || b.l - a.l);
   };
   const montables = S => Math.min(BAHIA - ocupadas(S, "caza"), ...PIEZAS.map((_, t) => orden(S, t).reduce((a, x) => a + x.n, 0)));
@@ -214,7 +229,7 @@
   function mejorFlota(S) { S.naves.filter(suelta).forEach(h => desmontar(S, h.i)); return montar(S, BAHIA); }
   function cambiarPieza(S, i, t, l, s) {
     const h = S.naves.find(x => x.i === i);
-    if (!suelta(h) || l > S.ed.astillero || !cuantasHay(S, t, l, s)) return false;
+    if (!suelta(h) || !cuantasHay(S, t, l, s)) return false;
     S.piezas[ix(t, ...h.p[t])]++; S.piezas[ix(t, l, s)]--; h.p[t] = [l, s]; resumir(h); registrar(S); return true;
   }
   const precioDesguace = h => Math.round(24 * Math.pow(h.l, 1.6));
@@ -274,13 +289,14 @@
   }
   function fusionarTodo(S, k) { let n = 0; for (let l = 1; l < NIVEL_MAX; l++) while (fusionar(S, k, l, true)) n++; return n; }
 
-  // Taller: gratis en una hora para todas a la vez, o al instante con aleaciones
+  // Taller: gratis para todas a la vez, o al instante con aleaciones. De 60 a 18 minutos según su nivel
+  const minTaller = S => 60 - 3 * (S.ed.taller - 1);
   const costeRep = (S, h) => Math.max(1, Math.round(15 * Math.pow(h.l, 1.6) * (h.k === "acorazado" ? 3 : 1) * (1 - 0.03 * (S.ed.taller - 1))));
   const averiadas = S => S.naves.filter(h => h.rota);
   const costeRepTodas = S => averiadas(S).reduce((a, h) => a + costeRep(S, h), 0);
   function repararTodas(S) {
     const hs = averiadas(S).filter(h => !h.rep).slice(0, TALLER - S.naves.filter(h => h.rep).length);
-    hs.forEach(h => { h.rep = { t0: S.t, t1: S.t + HORA_TALLER }; }); return hs.length;
+    hs.forEach(h => { h.rep = { t0: S.t, t1: S.t + minTaller(S) }; }); return hs.length;
   }
   function repararYa(S, i) {
     const h = S.naves.find(x => x.i === i);
@@ -348,7 +364,7 @@
   // Con el escudo activo nunca se pierden recursos; además suma un bonus a la defensa.
   function ataque(S, quien) {
     const pot = potenciador(S), on = escudoActivo(S), bonus = on ? bonusEscudo(S) : 0, def = S.naves.filter(h => lista(S, h));
-    const base = def.reduce((a, h) => a + fuerza(h, pot), 0), rival = Math.max(base, ref(S.ed.astillero)) * (0.7 + 0.6 * Math.random());
+    const base = def.reduce((a, h) => a + fuerza(h, pot), 0), rival = Math.max(base, 5 * ref(1)) * (0.7 + 0.6 * Math.random());
     const r = base * (1 + bonus) / rival, gana = r >= 1, roba = !gana && !on ? 0.3 : 0; let av = 0;
     const esc = Math.round(S.esc * roba), ale = Math.round(S.ale * roba);
     S.esc -= esc; S.ale -= ale;
@@ -416,6 +432,6 @@
     }
   }
 
-  raiz.Reglas = { NIVEL_MAX, NAVES, MATERIAS, EDIFICIOS, MISIONES, PESOS, nuevo, avanzar, topes, bahia, ocupadas, lista, cupoMis, cupoObras, cupoPlanta, TALLER, gastoEscudo, escudoActivo, bonusEscudo, cuantas, estrellas, grupoFusion, fusionar, fusionarTodo, averiadas, costeRepTodas, repararTodas, repararYa, repararYaTodas, costeObra, puedeObra, mejorar, puedeCrear, crear, abrir, TABLA, PIEZAS, DATO, LIGAS, ATAQUES_DIA, PRECIO_CAJA, completar, valor, datos, cuantasHay, totalPiezas, abrirCajas, comprarCajas, fusionarPiezas, fusionAuto, orden, montables, montar, desmontar, mejorFlota, cambiarPieza, precioDesguace, mejorPieza, potenciador, insignia, poder, liga, rivales, previstoAtaque, ataquesHoy, atacar, puedeEscudo, escudo, desguazar, costeRep, previsto, lanzar, ataque, fuerza, carga, escaneo, grupo };
+  raiz.Reglas = { NIVEL_MAX, NAVES, MATERIAS, EDIFICIOS, MISIONES, PESOS, nuevo, avanzar, topes, bahia, ocupadas, lista, cupoMis, cupoObras, cupoPlanta, TALLER, gastoEscudo, escudoActivo, bonusEscudo, minTaller, efectos, cuantas, estrellas, grupoFusion, fusionar, fusionarTodo, averiadas, costeRepTodas, repararTodas, repararYa, repararYaTodas, costeObra, puedeObra, mejorar, puedeCrear, crear, abrir, TABLA, PIEZAS, DATO, LIGAS, ATAQUES_DIA, PRECIO_CAJA, completar, valor, datos, cuantasHay, totalPiezas, abrirCajas, comprarCajas, fusionarPiezas, fusionAuto, orden, montables, montar, desmontar, mejorFlota, cambiarPieza, precioDesguace, mejorPieza, potenciador, insignia, poder, liga, rivales, previstoAtaque, ataquesHoy, atacar, puedeEscudo, escudo, desguazar, costeRep, previsto, lanzar, ataque, fuerza, carga, escaneo, grupo };
   if (typeof module !== "undefined") module.exports = raiz.Reglas;
 })(typeof window !== "undefined" ? window : globalThis);

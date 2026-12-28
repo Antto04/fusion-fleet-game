@@ -13,7 +13,7 @@ function jugar(S) {
   for (const k of Object.keys(S.ed).sort((a, b) => S.ed[a] - S.ed[b] || (a === "mando" ? -1 : 1))) R.mejorar(S, k);
   for (let n = 0; n < 6; n++) for (let g = 2; g >= 0; g--) {
     const k = ["carguero", "explorador", "acorazado"].sort((a, b) => R.ocupadas(S, a) - R.ocupadas(S, b))[0];
-    if (5 * g + 1 <= S.ed.astillero) R.crear(S, k, g);
+    R.crear(S, k, g);
   }
   // Renovar flota: si la bahía está llena, retira las naves más flojas
   for (const k of ["carguero", "explorador", "acorazado"]) if (R.ocupadas(S, k) >= R.bahia(S, k)) {
@@ -39,12 +39,12 @@ for (let p = 0; p < partidas; p++) {
     if (hd >= 8 && hd <= 23 && (hd - 8) % 3 === 0) { jugar(S); if (!S.mis.length && !S.naves.some(x => x.rep)) quieto++; }
     R.avanzar(S, 60);
     const d = (h - 7) / 24;
-    if (hitos.includes(d)) (tabla[d] = tabla[d] || []).push([S.ed.mando, S.ed.astillero, S.ed.planta, S.ed.taller, S.ed.escudo, S.naves.length, S.naves.filter(x => x.rota).length, S.esc, S.ale, S.pmax]);
+    if (hitos.includes(d)) (tabla[d] = tabla[d] || []).push([S.ed.mando, S.ed.planta, S.ed.taller, S.ed.escudo, S.naves.length, S.naves.filter(x => x.rota).length, S.esc, S.ale, S.pmax]);
   }
   todas.push(S); if (quieto > dias) atascos++;
 }
-console.log("día | mando astillero planta taller escudo | naves averiadas | escombros aleaciones (medias)");
-for (const d of hitos) { const f = tabla[d], m = i => (f.reduce((a, x) => a + x[i], 0) / f.length).toFixed(i > 6 ? 0 : 1); console.log(String(d).padStart(3), "|", [0, 1, 2, 3, 4].map(m).join("  "), "|", m(5), m(6), "|", m(7), m(8), "| poder", m(9), R.LIGAS[R.liga(+m(9))][0]); }
+console.log("día | mando planta taller escudo | naves averiadas | escombros aleaciones (medias)");
+for (const d of hitos) { const f = tabla[d], m = i => (f.reduce((a, x) => a + x[i], 0) / f.length).toFixed(i > 5 ? 0 : 1); console.log(String(d).padStart(3), "|", [0, 1, 2, 3].map(m).join("  "), "|", m(4), m(5), "|", m(6), m(7), "| poder", m(8), R.LIGAS[R.liga(+m(8))][0]); }
 const md = f => (todas.reduce((a, S) => a + f(S), 0) / partidas).toFixed(0);
 console.log("aleaciones gastadas en reparar:", md(S => S.gRep || 0), "| averías:", md(S => S.nr), "| pagadas al instante:", md(S => S.nYa || 0), "| fusiones:", md(S => S.fus));
 console.log("partidas con más de un turno bloqueado al día:", atascos, "de", partidas);
