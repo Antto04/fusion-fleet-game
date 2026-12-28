@@ -2,11 +2,14 @@
    Entra cada 3 horas de 8:00 a 23:00 y toma decisiones razonables, no óptimas. */
 const R = require("./reglas.js"), dias = +process.argv[2] || 30, partidas = +process.argv[3] || 20;
 const hitos = [1, 3, 7, 14, 21, 30, 60, 90].filter(d => d <= dias), tabla = {};
-let atascos = 0;
+let atascos = 0; const todas = [];
 function jugar(S) {
   S.cont.filter(c => c.t1 <= S.t).forEach(c => R.abrir(S, c.i));
   if (!S.escudoOn && S.plasma > 30) S.escudoOn = true;
-  S.naves.filter(h => h.rota && !h.rep).sort((a, b) => R.fuerza(b) - R.fuerza(a)).forEach(h => R.reparar(S, h.i) || R.reparar(S, h.i, true));
+  // Paga la reparación instantánea si cuesta menos de la mitad de sus aleaciones; si no, espera la hora
+  const rep = R.costeRepTodas(S); S.nr = (S.nr || 0) + R.averiadas(S).length;
+  if (rep && rep <= S.ale * 0.5) { const n = R.averiadas(S).length; R.repararYaTodas(S); S.gRep = (S.gRep || 0) + rep; S.nYa = (S.nYa || 0) + n; } else R.repararTodas(S);
+  for (const k of ["carguero", "explorador", "acorazado"]) S.fus = (S.fus || 0) + R.fusionarTodo(S, k);
   for (const k of Object.keys(S.ed).sort((a, b) => S.ed[a] - S.ed[b] || (a === "mando" ? -1 : 1))) R.mejorar(S, k);
   for (let n = 0; n < 6; n++) for (let g = 2; g >= 0; g--) {
     const k = ["carguero", "explorador", "acorazado"].sort((a, b) => R.ocupadas(S, a) - R.ocupadas(S, b))[0];
@@ -35,8 +38,10 @@ for (let p = 0; p < partidas; p++) {
     const d = (h - 7) / 24;
     if (hitos.includes(d)) (tabla[d] = tabla[d] || []).push([S.ed.mando, S.ed.astillero, S.ed.planta, S.ed.taller, S.ed.escudo, S.naves.length, S.naves.filter(x => x.rota).length, S.esc, S.ale]);
   }
-  if (quieto > dias) atascos++;
+  todas.push(S); if (quieto > dias) atascos++;
 }
 console.log("día | mando astillero planta taller escudo | naves averiadas | escombros aleaciones (medias)");
 for (const d of hitos) { const f = tabla[d], m = i => (f.reduce((a, x) => a + x[i], 0) / f.length).toFixed(i > 6 ? 0 : 1); console.log(String(d).padStart(3), "|", [0, 1, 2, 3, 4].map(m).join("  "), "|", m(5), m(6), "|", m(7), m(8)); }
+const md = f => (todas.reduce((a, S) => a + f(S), 0) / partidas).toFixed(0);
+console.log("aleaciones gastadas en reparar:", md(S => S.gRep || 0), "| averías:", md(S => S.nr), "| pagadas al instante:", md(S => S.nYa || 0), "| fusiones:", md(S => S.fus));
 console.log("partidas con más de un turno bloqueado al día:", atascos, "de", partidas);

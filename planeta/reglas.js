@@ -22,8 +22,8 @@
     mando: { n: "Centro de mando", esc: 160, ale: 25, min: 8, d: "Limita el nivel de los demás edificios y amplía los almacenes" },
     astillero: { n: "Astillero", esc: 130, ale: 20, min: 7, d: "Su nivel es el máximo de las naves que puedes usar" },
     planta: { n: "Planta de procesamiento", esc: 120, ale: 18, min: 6, d: "Convierte materias en contenedores de naves" },
-    taller: { n: "Taller", esc: 90, ale: 15, min: 5, d: "Repara naves averiadas con aleaciones" },
-    escudo: { n: "Escudo planetario", esc: 110, ale: 22, min: 6, d: "Consume plasma y reduce el daño de los ataques" }
+    taller: { n: "Taller", esc: 90, ale: 15, min: 5, d: "Repara la flota; cada nivel abarata un 3% la reparación instantánea" },
+    escudo: { n: "Escudo planetario", esc: 110, ale: 22, min: 6, d: "Consume plasma; evita robos y refuerza la defensa" }
   };
   const MISIONES = {
     combate: { n: "Combate", usa: ["caza", "acorazado"], pide: "caza", max: 10, d: "Escombros y materia" },
@@ -39,7 +39,7 @@
   };
   const mult = h => MULT[h.s - 1];
   const fuerza = h => ATAQUE[h.l - 1] * mult(h) * ({ caza: 1, acorazado: 4, carguero: 0.2, explorador: 0.3 })[h.k];
-  const carga = h => 45 * Math.pow(h.l, 1.25) * mult(h);
+  const carga = h => 45 * Math.pow(h.l, 0.8) * mult(h);
   const escaneo = h => ESCANEO[h.l - 1] * mult(h);
   const grupo = sector => sector <= 5 ? 0 : sector <= 10 ? 1 : 2;
 
@@ -67,15 +67,16 @@
     if (typeof k === "number") S.mat[k] = Math.min(Math.max(t.mat, S.mat[k]), S.mat[k] + n);
     else S[k] = Math.min(Math.max(t[k], S[k]), S[k] + n);
   }
-  const bahia = (S, k) => k === "caza" ? 10 + 6 * S.ed.astillero : 4 + 2 * S.ed.astillero;
+  const BAHIA = 100, TALLER = 500, HORA_TALLER = 60;
+  const bahia = () => BAHIA;
   const ocupadas = (S, k) => S.naves.filter(h => h.k === k).length + S.cont.filter(c => c.k === k).length;
   const lista = (S, h) => !h.rota && !h.mis && h.l <= S.ed.astillero;
   const cupoMis = S => 2 + Math.floor(S.ed.mando / 3);
   const cupoObras = S => S.ed.mando >= 5 ? 2 : 1;
-  const cupoTaller = S => 1 + Math.floor(S.ed.taller / 3);
   const cupoPlanta = S => 1 + Math.floor(S.ed.planta / 4);
   const gastoEscudo = S => 4 + 2 * S.ed.escudo;             // plasma por hora
-  const proteccion = S => S.escudoOn && S.plasma > 0 ? Math.min(0.95, 0.5 + 0.033 * (S.ed.escudo - 1)) : 0;
+  const escudoActivo = S => S.escudoOn && S.plasma > 0;
+  const bonusEscudo = S => 0.05 + 0.01 * (S.ed.escudo - 1);  // defensa: del 5% al 19%
 
   // Edificios
   const costeObra = (k, l) => {
@@ -135,16 +136,44 @@
     S.naves = S.naves.filter(x => x !== h); sumar(S, "esc", Math.round(costeCaza(h.l) * 0.4)); return true;
   }
 
-  // Taller: con aleaciones, o gratis pero cuatro veces más lento
-  const costeRep = (S, h) => ({ ale: 6 * h.l * (h.k === "acorazado" ? 3 : 1), min: Math.max(2, Math.round(8 * h.l / (1 + 0.15 * (S.ed.taller - 1)))) });
-  const enTaller = S => S.naves.filter(h => h.rep).length;
-  function reparar(S, i, gratis) {
-    const h = S.naves.find(x => x.i === i);
-    if (!h || !h.rota || h.rep || enTaller(S) >= cupoTaller(S)) return false;
-    const c = costeRep(S, h);
-    if (!gratis) { if (S.ale < c.ale) return false; S.ale -= c.ale; }
-    h.rep = { t0: S.t, t1: S.t + c.min * (gratis ? 4 : 1) }; return true;
+  // Fusión de naves enteras del mismo tipo y nivel: 2, 3 o 4 según el nivel
+  const cuantas = l => l <= 5 ? 2 : l <= 10 ? 3 : 4;
+  // Como en las piezas: gana la estrella más repetida; si no hay una, la media a la baja
+  function estrellas(hs) {
+    const c = {}; hs.forEach(h => { c[h.s] = (c[h.s] || 0) + 1; });
+    const m = Math.max(...Object.values(c)), g = Object.keys(c).filter(s => c[s] === m);
+    return m > 1 && g.length === 1 ? +g[0] : Math.floor(hs.reduce((a, h) => a + h.s, 0) / hs.length);
   }
+  // Grupo que se fusionaría: primero naves con las mismas estrellas; si no hay, las de menos estrellas
+  function grupoFusion(S, k, l, iguales) {
+    if (k === "caza" || l >= NIVEL_MAX) return null;
+    const n = cuantas(l), hs = S.naves.filter(h => h.k === k && h.l === l && !h.rota && !h.mis).sort((a, b) => a.s - b.s);
+    for (let s = 1; s <= 5; s++) { const g = hs.filter(h => h.s === s); if (g.length >= n) return g.slice(0, n); }
+    return !iguales && hs.length >= n ? hs.slice(0, n) : null;
+  }
+  function fusionar(S, k, l, iguales) {
+    const g = grupoFusion(S, k, l, iguales);
+    if (!g) return null;
+    S.naves = S.naves.filter(h => !g.includes(h));
+    return nave(S, k, l + 1, estrellas(g));
+  }
+  function fusionarTodo(S, k) { let n = 0; for (let l = 1; l < NIVEL_MAX; l++) while (fusionar(S, k, l, true)) n++; return n; }
+
+  // Taller: gratis en una hora para todas a la vez, o al instante con aleaciones
+  const costeRep = (S, h) => Math.max(1, Math.round(15 * Math.pow(h.l, 1.6) * (h.k === "acorazado" ? 3 : 1) * (1 - 0.03 * (S.ed.taller - 1))));
+  const averiadas = S => S.naves.filter(h => h.rota);
+  const costeRepTodas = S => averiadas(S).reduce((a, h) => a + costeRep(S, h), 0);
+  function repararTodas(S) {
+    const hs = averiadas(S).filter(h => !h.rep).slice(0, TALLER - S.naves.filter(h => h.rep).length);
+    hs.forEach(h => { h.rep = { t0: S.t, t1: S.t + HORA_TALLER }; }); return hs.length;
+  }
+  function repararYa(S, i) {
+    const h = S.naves.find(x => x.i === i);
+    if (!h || !h.rota || S.ale < costeRep(S, h)) return false;
+    S.ale -= costeRep(S, h); delete h.rota; delete h.rep; return true;
+  }
+  // Si no alcanza para todas, empieza por las más fuertes
+  const repararYaTodas = S => averiadas(S).sort((a, b) => fuerza(b) - fuerza(a)).filter(h => repararYa(S, h.i)).length;
 
   // Expediciones
   const enemigo = (k, sn) => ATAQUE[sn - 1] * (k === "asedio" ? 14 : 4);
@@ -197,15 +226,18 @@
     anotar(S, MISIONES[m.k].n + " en el sector " + m.sn + ": " + (gana ? txt.join(", ") : "fracaso, sin botín") + (av ? ". Averiadas: " + av : "") + ".");
   }
 
-  // Ataque pirata de prueba: hace de rival mientras no hay otros jugadores
+  // Ataque pirata de prueba: hace de rival mientras no hay otros jugadores.
+  // Con el escudo activo nunca se pierden recursos; además suma un bonus a la defensa.
   function ataque(S) {
-    const pr = proteccion(S), roba = 0.3 * (1 - pr), esc = Math.round(S.esc * roba), ale = Math.round(S.ale * roba); let av = 0;
+    const on = escudoActivo(S), bonus = on ? bonusEscudo(S) : 0, def = S.naves.filter(h => lista(S, h));
+    const base = def.reduce((a, h) => a + fuerza(h), 0), rival = Math.max(base, ATAQUE[S.ed.astillero - 1]) * (0.7 + 0.6 * Math.random());
+    const r = base * (1 + bonus) / rival, gana = r >= 1, roba = !gana && !on ? 0.3 : 0; let av = 0;
+    const esc = Math.round(S.esc * roba), ale = Math.round(S.ale * roba);
     S.esc -= esc; S.ale -= ale;
-    S.naves.forEach(h => { if (!h.mis && !h.rota && Math.random() < 0.4 * (1 - pr)) { h.rota = 1; av++; } });
-    if (pr) S.plasma = Math.max(0, S.plasma - 5 * S.ed.escudo);
-    const r = { pr, esc, ale, av };
-    anotar(S, "Ataque pirata: el escudo absorbió el " + Math.round(pr * 100) + "%. Robaron " + esc + " escombros y " + ale + " aleaciones. Averiadas: " + av + ".");
-    return r;
+    def.forEach(h => { if (Math.random() < (gana ? 0.12 / r : 0.4)) { h.rota = 1; av++; } });
+    if (on) S.plasma = Math.max(0, S.plasma - 5 * S.ed.escudo);
+    anotar(S, "Ataque pirata " + (gana ? "rechazado" : "perdido") + (on ? ", con escudo (+" + Math.round(bonus * 100) + "% de defensa). Sin robos" : ", sin escudo. " + (roba ? "Robaron " + esc + " escombros y " + ale + " aleaciones" : "Sin robos")) + ". Averiadas: " + av + ".");
+    return { on, bonus, gana, esc, ale, av };
   }
 
   // Avanza el reloj resolviendo cada suceso en su orden
@@ -229,6 +261,6 @@
     }
   }
 
-  raiz.Reglas = { NIVEL_MAX, NAVES, MATERIAS, EDIFICIOS, MISIONES, PESOS, nuevo, avanzar, topes, bahia, ocupadas, lista, cupoMis, cupoObras, cupoTaller, cupoPlanta, enTaller, gastoEscudo, proteccion, costeObra, puedeObra, mejorar, puedeCrear, crear, abrir, costeCaza, puedeCaza, montar, desguazar, costeRep, reparar, previsto, lanzar, ataque, fuerza, carga, escaneo, grupo };
+  raiz.Reglas = { NIVEL_MAX, NAVES, MATERIAS, EDIFICIOS, MISIONES, PESOS, nuevo, avanzar, topes, bahia, ocupadas, lista, cupoMis, cupoObras, cupoPlanta, TALLER, gastoEscudo, escudoActivo, bonusEscudo, cuantas, estrellas, grupoFusion, fusionar, fusionarTodo, averiadas, costeRepTodas, repararTodas, repararYa, repararYaTodas, costeObra, puedeObra, mejorar, puedeCrear, crear, abrir, costeCaza, puedeCaza, montar, desguazar, costeRep, previsto, lanzar, ataque, fuerza, carga, escaneo, grupo };
   if (typeof module !== "undefined") module.exports = raiz.Reglas;
 })(typeof window !== "undefined" ? window : globalThis);
