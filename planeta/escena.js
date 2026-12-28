@@ -35,11 +35,5 @@ ${on ? `<path d="M-40 480A360 330 0 0 1 680 480" fill="#74e3d0" opacity=".1"/><p
 </svg>`.replace('fill="#74e3d0" opacity=".1"/>', 'fill="#74e3d0" opacity=".1" pointer-events="none"/>');
   }
 
-  const N = {
-    caza: `<path d="M60 6l13 40 34 24v10l-34 -6 -4 12h-18l-4 -12 -34 6v-10l34 -24z" fill="#ffd3ad"/><path d="M60 6l13 40 34 24v10l-34 -6 -4 12h-9z" fill="#c55a55"/><path d="M60 26l6 20h-12z" fill="#4a2036"/>`,
-    carguero: `<path d="M42 10h36l8 14v54h-52v-54z" fill="#ffd3ad"/><path d="M60 10h18l8 14v54h-26z" fill="#c55a55"/><path d="M14 30h18v18h-18zM14 52h18v18h-18zM88 30h18v18h-18zM88 52h18v18h-18z" fill="#74e3d0"/><path d="M47 16h26l4 9h-34z" fill="#4a2036"/>`,
-    explorador: `<path d="M60 4q15 26 9 74h-18q-6 -48 9 -74z" fill="#ffd3ad"/><path d="M60 4q15 26 9 74h-9z" fill="#c55a55"/><ellipse cx="60" cy="54" rx="46" ry="11" fill="none" stroke="#74e3d0" stroke-width="6"/><circle cx="60" cy="32" r="6" fill="#4a2036"/>`,
-    acorazado: `<path d="M60 4l22 24 6 34 20 10v10h-96v-10l20 -10 6 -34z" fill="#ffd3ad"/><path d="M60 4l22 24 6 34 20 10v10h-48z" fill="#c55a55"/><path d="M22 34v28M98 34v28" stroke="#fff1e8" stroke-width="7"/><path d="M48 30h24v10h-24zM44 48h32v10h-32z" fill="#4a2036"/>`
-  };
-  window.Escena = { planeta, fase, nave: k => `<svg viewBox="0 0 120 90" aria-hidden="true">${N[k]}</svg>` };
+  window.Escena = { planeta, fase };
 })();

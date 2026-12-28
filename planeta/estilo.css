@@ -51,7 +51,6 @@ nav [aria-current]{background:var(--pan2);color:var(--luz)}
 #aviso.on{opacity:1}
 dialog{background:var(--pan);color:var(--ink);border:0;border-radius:18px;padding:22px;width:min(400px,calc(100vw - 32px));text-align:center}
 dialog::backdrop{background:#150a13cc}
-dialog svg{width:210px;height:150px;animation:sube .5s ease-out}
 dialog p{margin-inline:auto}
 @keyframes sube{from{transform:translateY(40px) scale(.7);opacity:0}}
 @media(max-width:600px){#rec{grid-template-columns:repeat(3,minmax(0,1fr))}.escena text{font-size:25px}.fila>button{flex:1 1 auto}}
@@ -84,3 +83,4 @@ input{font:inherit;font-size:16px;width:100%;min-height:44px;border:0;border-rad
 .inventario{max-height:50vh;overflow-y:auto;font-size:14px}
 @media(max-width:480px){nav{padding-inline:2px}nav button{font-size:12px;padding-inline:0}}
 .nw{white-space:nowrap}
+.grande{width:min(240px,60vw);height:auto;aspect-ratio:1}

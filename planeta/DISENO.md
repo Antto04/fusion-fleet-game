@@ -54,7 +54,6 @@ Es una estimación con decisiones sencillas: hay que contrastarla con partidas r
 - Servidor: jugadores reales, ranking y cuenta en la nube. Los rivales actuales son simulados.
 - Hallazgos y rescates.
 - Automatización de misiones.
-- Ilustraciones de cargueros, exploradores y acorazados al estilo de los cazas: ahora son dibujos vectoriales. Las aportará el autor.
 - Reloj acelerado: se quitará al publicar.
 
 ## Por decidir
@@ -69,4 +68,4 @@ Es una estimación con decisiones sencillas: hay que contrastarla con partidas r
 - `simular.js`: medición del ritmo. `pruebas.js`: comprobación de las reglas.
 
 El prototipo guarda su partida con una clave propia y no toca las de Fusion Fleet.
-- `img/`: imágenes extraídas de Fusion Fleet 11 (build 3), sin sombras.
+- `img/`: imágenes extraídas de Fusion Fleet 11 (build 3), sin sombras. Las de cargueros, exploradores y acorazados son del autor.

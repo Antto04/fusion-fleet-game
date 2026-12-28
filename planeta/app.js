@@ -18,7 +18,8 @@
   const tramo = l => l < 6 ? 0 : l < 11 ? 1 : 2;
   const imgP = (t, l) => `<img src="img/pieza-${t}-${tramo(l)}.webp" alt="" width="64" height="64">`;
   const imgL = (i, z) => `<img class="liga" src="img/liga-${i}.webp" alt="" width="${z}" height="${z}">`;
-  const imgN = h => h.k === "caza" ? `<img src="img/caza-${tramo(h.l)}.webp" alt="" width="56" height="56">` : Escena.nave(h.k);
+  const imgN = h => `<img src="img/${h.k}-${tramo(h.l)}.webp" alt="" width="56" height="56">`;
+  const grande = h => `<img class="grande" src="img/${h.k}-${tramo(h.l)}.webp" alt="" width="240" height="240">`;
   const dato = (t, l, s) => `${R.DATO[t]} ${F(R.valor(t, l, s))}${t > 2 ? "%" : ""}`;
   // Tarjetas: en fila con todos los datos, como en Fusion Fleet, o simplificadas en cuadrícula
   const datosNave = h => {
@@ -64,7 +65,7 @@ ${modo === "libre" ? `<div class="ops">${btn("reiniciar", "", "Empezar de cero")
       return `<h2>Planta de procesamiento</h2><p class="mu">Elige qué nave quieres. El nivel dentro del grupo y las estrellas salen al azar.</p>
 <div class="ops">${["carguero", "explorador", "acorazado"].map(k => btn("tipo", k, R.NAVES[k].n, { on: V.k === k })).join("")}</div>
 <p>${R.NAVES[V.k].d}. Bahía: ${R.ocupadas(S, V.k)} de ${R.bahia(S, V.k)}.</p>
-${R.MATERIAS.map((m, g) => { const no = R.puedeCrear(S, V.k, g); return `<div class="fila"><div><h3>Contenedor de nivel ${m.rango}</h3><small>Cuesta ${F(m.coste)} de ${m.n.toLowerCase()}. Tienes ${F(S.mat[g])}.</small></div>${btn("crear", g, no || "Crear " + R.NAVES[V.k].n.toLowerCase(), { p: !no, no })}</div>`; }).join("")}
+${R.MATERIAS.map((m, g) => { const no = R.puedeCrear(S, V.k, g); return `<div class="fila cont"><img src="img/${V.k}-${g}.webp" alt="" width="84" height="84"><div><h3>Contenedor de nivel ${m.rango}</h3><small>Cuesta ${F(m.coste)} de ${m.n.toLowerCase()}. Tienes ${F(S.mat[g])}.</small></div>${btn("crear", g, no || "Crear " + R.NAVES[V.k].n.toLowerCase(), { p: !no, no })}</div>`; }).join("")}
 <h3 style="margin-top:22px">Contenedores</h3>${S.cont.map(c => `<div class="fila"><div><b>${R.NAVES[c.k].n}, nivel ${R.MATERIAS[c.g].rango}</b>${c.t1 > S.t ? `<div>${queda(c.t1)}${pend(c.t0, c.t1)}</div>` : ""}</div>${c.t1 <= S.t ? btn("abrir", c.i, "Abrir", { p: 1 }) : ""}</div>`).join("") || `<p class="mu">No hay ninguno en marcha.</p>`}
 <details><summary>Probabilidades</summary><p>Estrellas: ${R.PESOS.map((p, i) => `${i + 1}★ ${(p / 2.1).toFixed(1).replace(".", ",")}%`).join(" · ")}. El nivel usa los mismos pesos, del más bajo al más alto del grupo.</p></details>`;
     },
@@ -167,7 +168,7 @@ ${hs.length ? vista() + naves(hs, { a: "elegir", sel: V.ids }) : "<p>No tienes n
     escudo() { R.escudo(S, !S.escudoOn); },
     ataque() { const r = R.ataque(S); avisar(`${r.gana ? "Ataque rechazado" : "Defensa perdida"}. ${r.on ? "El escudo protegió tus recursos" : r.esc || r.ale ? `Te robaron ${F(r.esc)} escombros y ${F(r.ale)} aleaciones` : "No te robaron nada"}. Naves averiadas: ${r.av}.`); },
     mejorar(k) { R.mejorar(S, k); }, tipo(k) { V.k = k; }, crear(g) { R.crear(S, V.k, +g); },
-    abrir(i) { const h = R.abrir(S, +i); if (h) dialogo(`${Escena.nave(h.k)}<h2 style="margin-top:0">${R.NAVES[h.k].n} de nivel ${h.l}</h2><p style="font-size:26px">${est(h.s)}</p>${btn("cerrar", "", "Añadir a la flota", { p: 1 })}`); },
+    abrir(i) { const h = R.abrir(S, +i); if (h) dialogo(`${grande(h)}<h2 style="margin-top:0">${R.NAVES[h.k].n} de nivel ${h.l}</h2><p style="font-size:26px">${est(h.s)}</p>${btn("cerrar", "", "Añadir a la flota", { p: 1 })}`); },
     bahia(k) { V.bah = k; },
     montar(n) { const x = R.montar(S, +n); avisar(x === 1 ? "Caza montado con tus mejores piezas sueltas." : `Cazas montados: ${x}.`); },
     mejorflota() { const a = R.poder(S); R.mejorFlota(S); const b = R.poder(S); avisar(b > a ? `Poder de flota: de ${F(a)} a ${F(b)}.` : "Ya tenías la mejor flota posible."); },
@@ -194,7 +195,7 @@ ${hs.length ? vista() + naves(hs, { a: "elegir", sel: V.ids }) : "<p>No tienes n
     escanear(i) { const p = R.tanda(S).b[+i]; if (p) dialogo(`<h2 style="margin-top:0">¿Escanear este planeta?</h2><p>Se revelarán su aspecto y sus estrellas. Los otros nueve se perderán.</p><div class="ops" style="justify-content:center">${btn("revelar", i, "Escanear", { p: 1 })}${btn("cerrar", "", "Cancelar")}</div>`); },
     revelar(i) { const c = R.escanear(S, +i); V.inv = false; if (c) dialogo(`<img class="mundo" src="img/mundo-${c.d}.webp" alt="" width="220" height="220"><h2>${R.MUNDOS[c.d]}</h2><p style="font-size:26px">${est(c.s)}</p><p>+${5 * c.s}% de escombros durante 12 horas y una flota de ${c.fl.length} naves.</p>${btn("cerrar", "", "Continuar", { p: 1 })}`); },
     transferir() { avisar(`${F(R.transferir(S))} piezas transferidas. Están en Piezas.`); V.inv = false; }, inv() { V.inv = !V.inv; },
-    ver(i) { const h = S.naves.find(x => x.i === +i); if (!h) return; if (!V.simple) { V.xo = V.xo === h.i ? 0 : h.i; return; } const d = { acorazado: ["Poder", R.fuerza(h)], carguero: ["Carga por viaje", R.carga(h)], explorador: ["Escaneo", R.escaneo(h)] }[h.k]; if (h.p) return verCaza(h); dialogo(`${Escena.nave(h.k)}<h2 style="margin-top:0">${R.NAVES[h.k].n} de nivel ${h.l}</h2><p>${est(h.s)}</p><p>${d[0]}: ${F(d[1])}</p><div class="ops" style="justify-content:center">${btn("cerrar", "", "Cerrar", { p: 1 })}${btn("desguazar", h.i, `Desguazar por ${F(R.precioDesguace(h))} escombros`, { no: h.mis || h.rep })}</div>`); },
+    ver(i) { const h = S.naves.find(x => x.i === +i); if (!h) return; if (!V.simple) { V.xo = V.xo === h.i ? 0 : h.i; return; } const d = { acorazado: ["Poder", R.fuerza(h)], carguero: ["Carga por viaje", R.carga(h)], explorador: ["Escaneo", R.escaneo(h)] }[h.k]; if (h.p) return verCaza(h); dialogo(`${grande(h)}<h2 style="margin-top:0">${R.NAVES[h.k].n} de nivel ${h.l}</h2><p>${est(h.s)}</p><p>${d[0]}: ${F(d[1])}</p><div class="ops" style="justify-content:center">${btn("cerrar", "", "Cerrar", { p: 1 })}${btn("desguazar", h.i, `Desguazar por ${F(R.precioDesguace(h))} escombros`, { no: h.mis || h.rep })}</div>`); },
     desguazar(i) { R.desguazar(S, +i); $("#dlg").close(); }, cerrar() { $("#dlg").close(); },
     todas() { avisar(`${R.repararTodas(S)} naves en reparación. Listas en ${R.minTaller(S)} minutos.`); }, yatodas() { avisar(`Naves reparadas al instante: ${R.repararYaTodas(S)}.`); }, ya(i) { R.repararYa(S, +i); },
     fusionar(l) { const h = R.fusionar(S, V.bah, +l); if (h) avisar(`${R.NAVES[h.k].n} de nivel ${h.l} con ${h.s}★ añadido a la flota.`); }, fustodo() { avisar(`Fusiones hechas: ${R.fusionarTodo(S, V.bah)}.`); },
