@@ -36,24 +36,71 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - Cada estrella da un 5% más de escombros en misiones durante 12 horas y 20 naves abandonadas, que se desmontan en piezas.
 - La tanda siguiente llega al terminar el bonus. A diferencia de Fusion Fleet, no caduca mientras no se escanee.
 
+## Misiones
+
+Cinco tipos: exploración, combate, transporte, asedio y hallazgo. Vuelan en flotillas de 10 naves, con 100 como máximo.
+
+- **Requisitos:** todas las naves deben alcanzar la velocidad del sector. Combate y hallazgo piden 10 naves; exploración, una flotilla completa; transporte, un carguero (10 como máximo) con cazas de escolta; asedio, un acorazado.
+- **Fases:** ida, informe de escaneo (combatir o retirarse), acción y regreso. Los resultados se recogen solos y quedan en Informes.
+- **Combate por rondas** de Fusion Fleet, con el potenciador aplicado. Las naves vencidas vuelven averiadas en lugar de perderse.
+- **Flota rival:** segura en combate, asedio y hallazgo; 6,6% por sector en exploración y 3% por sector en transporte.
+- **Rescates:** cada flotilla completa y sin averías rescata un caza con un 30% (exploración) o un 20% (combate). Bahía de 10 huecos, con cola de espera.
+- **Hallazgos:** cuestan 10 partes por número de sector; la exploración da tantas partes como el número del sector. Si te retiras, vuelven. Premio: una nave de élite con piezas del nivel del sector, en una bahía de 10 huecos.
+- **Automatización:** repite la misión. Solo combate si no se prevén averías; se detiene si las hay, si falta algún requisito o a las 48 horas sin entrar. Con la bahía de rescate llena, desmonta los rescatados.
+- El centro de mando limita las rutas a la vez, a diferencia de Fusion Fleet.
+
 ## Contenedores de naves
 
 | Contenedor | Materia | Coste | Planta | Nivel de la nave |
 |---|---|---|---|---|
-| 1 | 2,6 | 2,1 | 241.252 | Novatos de hierro |
-| 3 | 4,6 | 4,2 | 889.860 | Novatos de hierro |
-| 7 | 10,9 | 10,2 | 2.345.860 | Pilotos de plata |
-| 14 | 13,6 | 13,2 | 3.655.240 | Pilotos de oro |
-| 21 | 14,8 | 14,3 | 4.398.336 | Comandantes de platino |
-| 30 | 15,0 | 15,0 | 5.151.005 | Comandantes de diamante |
+| Básico | Base | 100 | 1 | 1-5 |
+| Avanzado | Avanzada | 400 | 4 | 6-10 |
+| Divino | Divina | 1.200 | 8 | 11-15 |
+
+Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%, 28,6%, 14,3%, 7,1% y 2,4%.
+
+## Propuestas incluidas en el prototipo
+
+- El centro de mando limita el nivel de los demás edificios.
+- La flota inicial incluye un carguero.
+- Las naves derrotadas quedan averiadas; no se pierden.
+- Recibir un ataque también gasta plasma.
+- Sin escudo, perder una defensa cuesta el 30% de escombros y aleaciones. Nunca se roban naves ni materias.
+- Estrellas al fusionar, como en las piezas: gana la más repetida y, si no hay, la media a la baja.
+- Si no hay aleaciones para todas, se reparan primero las naves más fuertes.
+- Un propulsor más rápido acorta los viajes; un escaneo mejor reduce las averías.
+- Atacar exige 3 naves listas; máximo 10 ataques al día. Una victoria da el 30% de los recursos del rival si no tiene escudo.
+- En el modo online llega un ataque cada 8-16 horas. La temporada dura 30 días de juego.
+
+## Aleaciones
+
+| Nivel | Reparar un caza | Reparar un acorazado | Trae un carguero de 3★ |
+|---|---|---|---|
+| 1 | 15 | 45 | 70 |
+| 5 | 197 | 591 | 375 |
+| 10 | 597 | 1.791 | 919 |
+| 15 | 1.142 | 3.427 | 1.637 |
+
+Costes con el taller a nivel 1; carga por viaje a un sector igual al nivel. El jugador simulado paga al instante una parte pequeña de las reparaciones y espera en el resto.
+
+## Ritmo medido
+
+`node planeta/simular.js 30 12`: 12 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00. Poder medio y liga que le corresponde.
+
+| Día | Centro de mando | Otros edificios | Poder | Liga |
+|---|---|---|---|---|
+| 1 | 3,0 | 2,3 | 228.221 | Novatos de hierro |
+| 3 | 6,3 | 5,7 | 988.124 | Novatos de hierro |
+| 7 | 9,1 | 8,4 | 2.376.736 | Pilotos de plata |
+| 14 | 11,3 | 11,0 | 3.533.456 | Pilotos de oro |
+| 21 | 12,6 | 12,1 | 4.183.481 | Comandantes de platino |
+| 30 | 13,3 | 12,9 | 4.765.810 | Comandantes de platino |
 
 Es una estimación con decisiones sencillas: hay que contrastarla con partidas reales.
 
 ## Falta
 
 - Servidor: jugadores reales, ranking y cuenta en la nube. Los rivales actuales son simulados.
-- Hallazgos y rescates.
-- Automatización de misiones.
 - Reloj acelerado: se quitará al publicar.
 
 ## Por decidir
