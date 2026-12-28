@@ -1,6 +1,7 @@
 /* Service worker de Fusion Fleet: permite jugar sin conexión.
    Para publicar una versión nueva del juego, cambia el número de VERSION. */
-const VERSION = "v10.9";
+/* build 2: planetas con 20 naves por estrella (mismo número de versión; este comentario hace que el navegador detecte el cambio) */
+const VERSION = "v11";
 const CACHE = "fusionfleet-" + VERSION;
 const ARCHIVOS = [
   "./", "./index.html", "./manifest.webmanifest",
