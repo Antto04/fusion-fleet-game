@@ -1,0 +1,42 @@
+/* Mide el ritmo con un jugador automático: node simular.js [días] [partidas]
+   Entra cada 3 horas de 8:00 a 23:00 y toma decisiones razonables, no óptimas. */
+const R = require("./reglas.js"), dias = +process.argv[2] || 30, partidas = +process.argv[3] || 20;
+const hitos = [1, 3, 7, 14, 21, 30, 60, 90].filter(d => d <= dias), tabla = {};
+let atascos = 0;
+function jugar(S) {
+  S.cont.filter(c => c.t1 <= S.t).forEach(c => R.abrir(S, c.i));
+  if (!S.escudoOn && S.plasma > 30) S.escudoOn = true;
+  S.naves.filter(h => h.rota && !h.rep).sort((a, b) => R.fuerza(b) - R.fuerza(a)).forEach(h => R.reparar(S, h.i) || R.reparar(S, h.i, true));
+  for (const k of Object.keys(S.ed).sort((a, b) => S.ed[a] - S.ed[b] || (a === "mando" ? -1 : 1))) R.mejorar(S, k);
+  for (let n = 0; n < 6; n++) for (let g = 2; g >= 0; g--) {
+    const k = ["carguero", "explorador", "acorazado"].sort((a, b) => R.ocupadas(S, a) - R.ocupadas(S, b))[0];
+    if (5 * g + 1 <= S.ed.astillero) R.crear(S, k, g);
+  }
+  // Renovar flota: si la bahía está llena, retira las naves más flojas
+  for (const k of Object.keys(R.NAVES)) if (R.ocupadas(S, k) >= R.bahia(S, k)) {
+    const w = S.naves.filter(h => h.k === k && !h.mis && !h.rep).sort((a, b) => R.fuerza(a) - R.fuerza(b))[0];
+    if (w && w.l < S.ed.astillero) R.desguazar(S, w.i);
+  }
+  const reserva = S.obras.length ? 0 : Math.min(...Object.keys(S.ed).map(k => R.costeObra(k, S.ed[k]).esc));
+  for (let n = 0; n < 4 && S.esc - R.costeCaza(S.ed.astillero) > reserva * 0.6; n++) R.montar(S, S.ed.astillero);
+  const libres = k => S.naves.filter(h => h.k === k && R.lista(S, h)).sort((a, b) => R.fuerza(b) - R.fuerza(a)).map(h => h.i);
+  const probar = (k, ids, carg, min) => { for (let sn = 15; sn; sn--) { const q = R.previsto(S, k, sn, ids, carg); if (!q.av && q.p >= min) return R.lanzar(S, k, sn, ids, carg); } };
+  probar("transporte", libres("carguero").slice(0, 6), S.plasma < 60 ? "plasma" : "ale", 0.79);
+  probar("asedio", libres("acorazado").slice(0, 10).concat(libres("caza").slice(0, 10)), "", 0.75);
+  probar("combate", libres("caza").slice(0, 10), "", 0.7);
+  probar("exploracion", libres("explorador").slice(0, 6), "", 0.79);
+}
+for (let p = 0; p < partidas; p++) {
+  const S = R.nuevo(); let quieto = 0;
+  for (let h = 8; h < 8 + dias * 24; h++) {
+    const hd = h % 24;
+    if (hd >= 8 && hd <= 23 && (hd - 8) % 3 === 0) { jugar(S); if (!S.mis.length && !S.naves.some(x => x.rep)) quieto++; }
+    R.avanzar(S, 60);
+    const d = (h - 7) / 24;
+    if (hitos.includes(d)) (tabla[d] = tabla[d] || []).push([S.ed.mando, S.ed.astillero, S.ed.planta, S.ed.taller, S.ed.escudo, S.naves.length, S.naves.filter(x => x.rota).length, S.esc, S.ale]);
+  }
+  if (quieto > dias) atascos++;
+}
+console.log("día | mando astillero planta taller escudo | naves averiadas | escombros aleaciones (medias)");
+for (const d of hitos) { const f = tabla[d], m = i => (f.reduce((a, x) => a + x[i], 0) / f.length).toFixed(i > 6 ? 0 : 1); console.log(String(d).padStart(3), "|", [0, 1, 2, 3, 4].map(m).join("  "), "|", m(5), m(6), "|", m(7), m(8)); }
+console.log("partidas con más de un turno bloqueado al día:", atascos, "de", partidas);

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fusion Fleet: planeta</title>
+<meta name="claude:search" content="Prototipo jugable de gestión espacial en español. Mejoras los edificios de un planeta, creas contenedores de naves, reparas averías y envías expediciones, con un reloj acelerado para probar el ritmo. Muestra una base ilustrada al atardecer. Parecido a un juego idle o de construir bases.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Fusion Fleet</h1>
+  <label for="vel">Tiempo de prueba
+    <select id="vel"><option value="1">Real</option><option value="60">1 min por segundo</option><option value="600">10 min por segundo</option></select>
+  </label>
+  <div id="rec" aria-label="Recursos"></div>
+</header>
+<main id="main"></main>
+<nav id="nav" aria-label="Secciones"></nav>
+<div id="aviso" role="status"></div>
+<dialog id="dlg"></dialog>
+<script src="reglas.js"></script>
+<script src="escena.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
