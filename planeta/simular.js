@@ -20,6 +20,8 @@ function jugar(S) {
     const w = S.naves.filter(h => h.k === k && !h.mis && !h.rep).sort((a, b) => R.fuerza(a) - R.fuerza(b))[0];
     if (w) R.desguazar(S, w.i);
   }
+  // Observatorio: escanea el planeta con mejor informe y se queda con su flota
+  const tn = R.tanda(S); if (tn.b && R.mejorExplorador(S)) { const q = tn.b.map(p => R.calidad(S, p)); R.escanear(S, q.indexOf(Math.max(...q))); R.transferir(S); S.esc5 = (S.esc5 || 0) + 1; }
   // Piezas: monta lo mejor, fusiona lo que sobra y vuelve a montar. Compra cajas con lo que no necesita para obras
   const reserva = Math.min(...Object.keys(S.ed).map(k => R.costeObra(k, S.ed[k]).esc));
   if (S.esc > 2 * reserva) R.comprarCajas(S, Math.floor((S.esc - 2 * reserva) / R.PRECIO_CAJA));

@@ -50,4 +50,13 @@ S = R.nuevo(true); R.avanzar(S, 60 * 24 * 40); ok.equal(S.t, S.fin);
 // Partida antigua con niveles de astillero: se retiran y se devuelve la obra
 S = R.nuevo(); S.ed.astillero = 1; S.obras = [{ k: "astillero", t0: 0, t1: 7 }]; R.completar(S);
 ok(S.ed.astillero === undefined && !S.obras.length && S.esc === 730 && S.ale === 80);
+// Observatorio: un planeta por tanda, 20 naves por estrella, bonus de 12 horas y siguiente tanda al acabar
+S = R.nuevo(); S.mis = []; R.tanda(S); ok.equal(S.mun.b.length, 10); ok.equal(R.escanear(S, 0), null);
+S.naves.push({ i: 5000, k: "explorador", l: 15, s: 5 }); ok.equal(R.fallo(S), 0); ok(S.mun.b.every(p => R.calidad(S, p) === p.s));
+const p0 = S.mun.b[3].s, c0 = R.escanear(S, 3); ok(c0.s === p0 && c0.fl.length === 20 * p0 && c0.fl.every(h => h.every(x => x[0] <= 3 * p0)));
+ok.equal(R.escanear(S, 0), null); n = R.totalPiezas(S); ok.equal(R.transferir(S), 100 * p0); ok.equal(R.totalPiezas(S), n + 100 * p0); ok.equal(R.transferir(S), 0);
+ok.equal(R.bonusMundo(S), 0.05 * p0); R.avanzar(S, 719); ok(R.bonusMundo(S) > 0 && !R.tanda(S).b); R.avanzar(S, 1); ok(R.bonusMundo(S) === 0 && R.tanda(S).b.length === 10);
+for (let j = 0; j < 500; j++) { S.mun = null; const b = R.tanda(S).b.map(p => p.s); ok(b.filter(x => x === 5).length <= 1 && b.filter(x => x === 4).length <= 2 && Math.max(...b) >= 3); }
+// Los nombres se conservan al rehacer la flota y se limpian al escribirlos
+S = R.nuevo(); S.mis = []; S.naves.forEach(h => { delete h.mis; }); ok(R.renombrar(S, S.naves[0].i, "<b>Halcón</b>")); ok.equal(S.naves[0].n, "bHalcón/b"); R.mejorFlota(S); ok(S.naves.some(h => h.n === "bHalcón/b"));
 console.log("Todo correcto");

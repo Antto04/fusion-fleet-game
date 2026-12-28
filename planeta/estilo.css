@@ -70,3 +70,17 @@ dialog{max-height:calc(100dvh - 32px);overflow:auto}
 dialog>img{animation:sube .5s ease-out}
 .expf{display:block;width:100%;height:96px;object-fit:cover;border-radius:10px;margin:10px 0}
 dl{margin:6px 0;font-size:15px}dl div{display:flex;justify-content:space-between;gap:12px;max-width:380px}dt{color:var(--mu)}dd{margin:0;text-align:right}dd b{color:var(--esc)}
+[hidden]{display:none!important}
+.tarjetas{display:grid;gap:6px;margin:10px 0}
+.tj{background:var(--pan2);border-left:4px solid var(--luz);border-radius:4px 10px 10px 4px}.tj.on{outline:3px solid var(--esc);outline-offset:-3px}
+.tj>button,.tjc{display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;background:none;text-align:left;font-weight:400;font-size:14px;line-height:1.4}
+.tj img,.tj svg{width:42px;height:42px;flex:none}.tj .ops{margin:0;padding:0 10px 10px}.tj .ops button{background:var(--bg);font-size:14px}.dt{color:var(--luz)}.zona .tj{background:var(--pan2)}
+.ancha>.tj{flex:1 1 100%}
+.ancho{display:block;width:100%;margin:4px 0 10px;font-weight:600}
+input{font:inherit;font-size:16px;width:100%;min-height:44px;border:0;border-radius:8px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.mundo{border-radius:50%;object-fit:cover;flex:none}
+.planetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}.planetas button{width:100%;margin-top:8px}.planetas .nv{background:var(--pan)}
+.ignoto{width:84px;height:84px;margin:4px auto 8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8776d,#713558 75%);display:grid;place-items:center;font-size:36px;font-weight:700;color:var(--luz)}
+.inventario{max-height:50vh;overflow-y:auto;font-size:14px}
+@media(max-width:480px){nav{padding-inline:2px}nav button{font-size:12px;padding-inline:0}}
+.nw{white-space:nowrap}

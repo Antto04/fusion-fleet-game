@@ -15,6 +15,7 @@
   const PESOS = [100, 60, 30, 15, 5];          // estrellas, y nivel dentro de cada subgrupo
   const MULT = [0.5, 0.75, 1, 1.1, 1.2];       // multiplicador por estrellas
 
+  const SECTORES = ["Alfa", "Beta", "Gamma", "Delta", "Épsilon", "Zeta", "Iota", "Kappa", "Lambda", "Ómicron", "Rho", "Sigma", "Tau", "Psi", "Omega"];
   const NIVEL_MAX = 15, PRECIO_CAJA = 100, BLOQUEO = 240, TEMPORADA = 30 * 1440, ATAQUES_DIA = 10;
   const NAVES = {
     caza: { n: "Caza", pl: "Cazas", d: "Nave principal: expediciones, ataque y defensa" },
@@ -76,6 +77,7 @@
   // Añade lo que falte a partidas guardadas con versiones anteriores
   function completar(S) {
     if (!S.piezas) S.piezas = Array(375).fill(0);
+    if (!S.num) { S.num = {}; S.naves.forEach(h => { if (!h.n) h.n = NAVES[h.k].n + " " + (S.num[h.k] = (S.num[h.k] || 0) + 1); }); }
     if (S.cajas === undefined) S.cajas = 100;
     if (S.ed.astillero) {                       // el astillero ya no tiene niveles: se devuelve la obra en curso
       const o = S.obras.find(x => x.k === "astillero"), f = Math.pow(1.7, S.ed.astillero - 1);
@@ -88,10 +90,14 @@
     S.naves.forEach(h => { if (h.k === "caza" && !h.p) h.p = PIEZAS.map(() => [h.l, h.s]); });
     return S;
   }
-  function nave(S, k, l, s) { const h = { i: S.id++, k, l, s }; S.naves.push(h); return h; }
+  function nave(S, k, l, s, n) { const h = { i: S.id++, k, l, s, n: n || NAVES[k].n + " " + (S.num[k] = (S.num[k] || 0) + 1) }; S.naves.push(h); return h; }
+  function renombrar(S, i, n) {
+    const h = S.naves.find(x => x.i === i); n = String(n).replace(/[<>"'&]/g, "").trim().slice(0, 24);
+    if (h && n) h.n = n; return !!(h && n);
+  }
   // El nivel y las estrellas de un caza son la media de sus piezas
   const resumir = h => { const m = j => h.p.reduce((a, x) => a + x[j], 0) / 5; h.l = Math.floor(m(0)); h.s = Math.round(m(1)); return h; };
-  const caza = (S, p) => { const h = nave(S, "caza", 1, 1); h.p = p; return resumir(h); };
+  const caza = (S, p, n) => { const h = nave(S, "caza", 1, 1, n); h.p = p; return resumir(h); };
   const anotar = (S, x) => { S.diario.unshift({ t: S.t, x }); S.diario.length = Math.min(S.diario.length, 30); };
 
   const topes = S => ({
@@ -214,10 +220,10 @@
     return r.sort((a, b) => b.v - a.v || b.l - a.l);
   };
   const montables = S => Math.min(BAHIA - ocupadas(S, "caza"), ...PIEZAS.map((_, t) => orden(S, t).reduce((a, x) => a + x.n, 0)));
-  function montar(S, n) {
+  function montar(S, n, nombres = []) {
     n = Math.min(n, montables(S)); if (n <= 0) return 0;
     const cola = PIEZAS.map((_, t) => orden(S, t).flatMap(x => Array(Math.min(x.n, n)).fill([x.l, x.s])).slice(0, n));
-    for (let j = 0; j < n; j++) { cola.forEach((c, t) => { S.piezas[ix(t, ...c[j])]--; }); caza(S, cola.map(c => c[j].slice())); }
+    for (let j = 0; j < n; j++) { cola.forEach((c, t) => { S.piezas[ix(t, ...c[j])]--; }); caza(S, cola.map(c => c[j].slice()), nombres[j]); }
     registrar(S); return n;
   }
   const suelta = h => h && h.k === "caza" && !h.mis && !h.rota;
@@ -226,7 +232,10 @@
     h.p.forEach(([l, s], t) => { S.piezas[ix(t, l, s)]++; }); S.naves = S.naves.filter(x => x !== h); return true;
   }
   // Rehace los cazas libres con las mejores piezas disponibles
-  function mejorFlota(S) { S.naves.filter(suelta).forEach(h => desmontar(S, h.i)); return montar(S, BAHIA); }
+  function mejorFlota(S) {
+    const l = S.naves.filter(suelta).sort((a, b) => fuerza(b) - fuerza(a)); l.forEach(h => desmontar(S, h.i));
+    return montar(S, BAHIA, l.map(h => h.n));                    // los nombres se conservan por orden de poder
+  }
   function cambiarPieza(S, i, t, l, s) {
     const h = S.naves.find(x => x.i === i);
     if (!suelta(h) || !cuantasHay(S, t, l, s)) return false;
@@ -348,7 +357,7 @@
     const txt = [];
     if (gana) {
       const g = m.gan;
-      if (g.esc) { sumar(S, "esc", g.esc); txt.push("+" + g.esc + " escombros"); }
+      if (g.esc) { const x = Math.round(g.esc * (1 + bonusMundo(S))); sumar(S, "esc", x); txt.push("+" + x + " escombros"); }
       if (g.ale) { sumar(S, "ale", g.ale); txt.push("+" + g.ale + " aleaciones"); }
       if (g.plasma) { sumar(S, "plasma", g.plasma); txt.push("+" + g.plasma + " plasma"); }
       MATERIAS.forEach((x, n) => { if (g["m" + n]) { sumar(S, n, g["m" + n]); txt.push("+" + g["m" + n] + " " + x.n.toLowerCase()); } });
@@ -357,8 +366,39 @@
         if (ocupadas(S, k) < bahia(S, k)) { S.cont.push({ i: S.id++, k, g: grupo(m.sn), t0: S.t, t1: S.t }); txt.push("contenedor de " + NAVES[k].n.toLowerCase()); }
       }
     }
-    anotar(S, MISIONES[m.k].n + " en el sector " + m.sn + ": " + (gana ? txt.join(", ") : "fracaso, sin botín") + (av ? ". Averiadas: " + av : "") + ".");
+    anotar(S, MISIONES[m.k].n + " en el sector " + SECTORES[m.sn - 1] + ": " + (gana ? txt.join(", ") : "fracaso, sin botín") + (av ? ". Averiadas: " + av : "") + ".");
   }
+
+  // Observatorio: tandas de 10 planetas; se escanea uno y el resto se pierde
+  const MUNDOS = ["Mundo oceánico", "Mundo de pantanos", "Mundo violeta", "Mundo dorado", "Mundo magenta"];
+  const CALIDAD = ["muy baja", "baja", "media", "alta", "muy alta"], EXACTO = 120, DURA_MUNDO = 720;
+  const mejorExplorador = S => S.naves.filter(h => h.k === "explorador" && lista(S, h)).sort((a, b) => escaneo(b) - escaneo(a))[0] || null;
+  function tanda(S) {
+    if (!S.mun) S.mun = { b: null, cur: null };
+    const m = S.mun;
+    if (!m.b && !(m.cur && S.t < m.cur.t1)) {
+      // Mejor escáner, mejores planetas. Como mucho uno de 5★ y dos de 4★
+      const e = mejorExplorador(S), q = Math.min(1, (e ? escaneo(e) : 0) / EXACTO), w = [40, 30, 18, 9, 3].map((a, i) => a + ([5, 15, 30, 30, 20][i] - a) * q), st = [];
+      for (let i = 0; i < 10; i++) { const x = w.slice(); if (st.includes(5)) x[4] = 0; if (st.filter(k => k === 4).length > 1) x[3] = 0; st.push(sortear(x) + 1); }
+      const min = q < 0.25 ? 1 : q < 0.75 ? 2 : 3, mx = st.indexOf(Math.max(...st)); st[mx] = Math.max(st[mx], min);
+      m.b = st.map(s => ({ d: Math.floor(Math.random() * 5), s, u: [Math.random(), Math.floor(Math.random() * 4)] }));
+    }
+    return m;
+  }
+  const fallo = S => { const e = mejorExplorador(S); return e ? Math.max(0, EXACTO - escaneo(e)) / 100 : 1; };
+  const calidad = (S, p) => p.u[0] < fallo(S) ? [1, 2, 3, 4, 5].filter(x => x !== p.s)[p.u[1]] : p.s;
+  function escanear(S, i) {
+    const m = tanda(S), p = m.b && m.b[i]; if (!p || !mejorExplorador(S)) return null;
+    const w = PESOS_NIVEL.slice(0, 3 * p.s);
+    m.cur = { d: p.d, s: p.s, t1: S.t + DURA_MUNDO, fl: Array.from({ length: 20 * p.s }, () => PIEZAS.map(() => [sortear(w) + 1, sortear(PESOS) + 1])) };
+    m.b = null; anotar(S, MUNDOS[p.d] + " de " + p.s + "★ escaneado: +" + 5 * p.s + "% de escombros en las misiones durante 12 horas."); return m.cur;
+  }
+  function transferir(S) {
+    const c = S.mun && S.mun.cur; if (!c || c.tr) return 0;
+    c.fl.forEach(h => h.forEach(([l, s], t) => { S.piezas[ix(t, l, s)]++; }));
+    const n = c.fl.length * 5; c.tr = 1; c.fl = []; return n;
+  }
+  const bonusMundo = S => S.mun && S.mun.cur && S.t < S.mun.cur.t1 ? 0.05 * S.mun.cur.s : 0;
 
   // Ataque pirata de prueba: hace de rival mientras no hay otros jugadores.
   // Con el escudo activo nunca se pierden recursos; además suma un bonus a la defensa.
@@ -413,7 +453,7 @@
       let sig = fin;
       const ver = t => { if (t > S.t && t < sig) sig = t; };
       S.obras.forEach(o => ver(o.t1)); S.mis.forEach(m => ver(m.t1)); S.cont.forEach(c => ver(c.t1)); S.naves.forEach(h => h.rep && ver(h.rep.t1)); if (S.online) ver(S.atq);
-      ver(S.bloq);
+      ver(S.bloq); if (S.mun && S.mun.cur) ver(S.mun.cur.t1);
       if (S.escudoOn) {
         const antes = S.plasma; S.plasma = Math.max(0, S.plasma - gastoEscudo(S) * (sig - S.t) / 60);
         if (antes > 0 && !S.plasma) { anotar(S, "El escudo se ha quedado sin plasma."); S.escudoOn = false; cambios++; }
@@ -422,6 +462,7 @@
       const horas = Math.floor(S.t / 60) - Math.floor(ant / 60);
       if (horas) { S.cajas += insignia(S).n * horas; cambios++; }
       if (ant < S.bloq && S.t >= S.bloq) { anotar(S, "Ya puedes volver a encender el escudo."); cambios++; }
+      if (S.mun && S.mun.cur && ant < S.mun.cur.t1 && S.t >= S.mun.cur.t1) { anotar(S, "El observatorio ha encontrado una nueva tanda de planetas."); cambios++; }
       if (S.online && S.t >= S.atq && S.t < S.fin) { ataque(S, nombre()); S.atq = S.t + 480 + Math.floor(Math.random() * 480); cambios++; }
       S.obras = S.obras.filter(o => { if (o.t1 > S.t) return true; S.ed[o.k]++; anotar(S, EDIFICIOS[o.k].n + " sube a nivel " + S.ed[o.k] + "."); cambios++; return false; });
       S.naves.forEach(h => { if (h.rep && h.rep.t1 <= S.t) { delete h.rep; delete h.rota; cambios++; } });
@@ -432,6 +473,6 @@
     }
   }
 
-  raiz.Reglas = { NIVEL_MAX, NAVES, MATERIAS, EDIFICIOS, MISIONES, PESOS, nuevo, avanzar, topes, bahia, ocupadas, lista, cupoMis, cupoObras, cupoPlanta, TALLER, gastoEscudo, escudoActivo, bonusEscudo, minTaller, efectos, cuantas, estrellas, grupoFusion, fusionar, fusionarTodo, averiadas, costeRepTodas, repararTodas, repararYa, repararYaTodas, costeObra, puedeObra, mejorar, puedeCrear, crear, abrir, TABLA, PIEZAS, DATO, LIGAS, ATAQUES_DIA, PRECIO_CAJA, completar, valor, datos, cuantasHay, totalPiezas, abrirCajas, comprarCajas, fusionarPiezas, fusionAuto, orden, montables, montar, desmontar, mejorFlota, cambiarPieza, precioDesguace, mejorPieza, potenciador, insignia, poder, liga, rivales, previstoAtaque, ataquesHoy, atacar, puedeEscudo, escudo, desguazar, costeRep, previsto, lanzar, ataque, fuerza, carga, escaneo, grupo };
+  raiz.Reglas = { SECTORES, MUNDOS, CALIDAD, mejorExplorador, tanda, fallo, calidad, escanear, transferir, bonusMundo, renombrar, NIVEL_MAX, NAVES, MATERIAS, EDIFICIOS, MISIONES, PESOS, nuevo, avanzar, topes, bahia, ocupadas, lista, cupoMis, cupoObras, cupoPlanta, TALLER, gastoEscudo, escudoActivo, bonusEscudo, minTaller, efectos, cuantas, estrellas, grupoFusion, fusionar, fusionarTodo, averiadas, costeRepTodas, repararTodas, repararYa, repararYaTodas, costeObra, puedeObra, mejorar, puedeCrear, crear, abrir, TABLA, PIEZAS, DATO, LIGAS, ATAQUES_DIA, PRECIO_CAJA, completar, valor, datos, cuantasHay, totalPiezas, abrirCajas, comprarCajas, fusionarPiezas, fusionAuto, orden, montables, montar, desmontar, mejorFlota, cambiarPieza, precioDesguace, mejorPieza, potenciador, insignia, poder, liga, rivales, previstoAtaque, ataquesHoy, atacar, puedeEscudo, escudo, desguazar, costeRep, previsto, lanzar, ataque, fuerza, carga, escaneo, grupo };
   if (typeof module !== "undefined") module.exports = raiz.Reglas;
 })(typeof window !== "undefined" ? window : globalThis);
