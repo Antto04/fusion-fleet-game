@@ -1,6 +1,6 @@
 /* Service worker de Fusion Fleet: permite jugar sin conexión.
    Para publicar una versión nueva del juego, cambia el número de VERSION. */
-/* build 2: planetas con 20 naves por estrella (mismo número de versión; este comentario hace que el navegador detecte el cambio) */
+/* build 3: emblemas Novatos de hierro y Destructores supremos. build 2: planetas con 20 naves por estrella (mismo número de versión; este comentario hace que el navegador detecte el cambio) */
 const VERSION = "v11";
 const CACHE = "fusionfleet-" + VERSION;
 const ARCHIVOS = [
