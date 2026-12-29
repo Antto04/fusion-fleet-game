@@ -240,7 +240,8 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
     $("#nav").innerHTML = SEC.map(([k, i, n]) => `<button data-a="ir" data-v="${k}" ${sec[0] === k ? 'aria-current="page"' : ""}><span aria-hidden="true">${i}</span>${n}</button>`).join("");
     relojes(); finTemporada(); if (foco && $(foco)) $(foco).focus({ preventScroll: true });
   }
-  const dialogo = h => { const d = $("#dlg"); d.className = ""; d.innerHTML = h; if (!d.open) d.showModal(); };
+  const dialogo = h => { const d = $("#dlg"); d.className = ""; d.innerHTML = `<span class="foco" tabindex="-1" autofocus></span>` + h;   // el foco no cae en ningún menú
+    if (!d.open) d.showModal(); };
 
   const medallas = () => { try { return JSON.parse(localStorage.getItem("ff-planeta-medallas")) || []; } catch (e) { return []; } };
   function verCaza(h) {

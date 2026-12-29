@@ -50,10 +50,12 @@ for (const [l, m] of [[1, 1], [5, 1], [6, 2], [10, 2], [11, 3], [15, 3]]) {
 S.rd = { taller: 18 }; S.naves.forEach(h => { h.rota = 1; }); R.avanzar(S, 0); ok(Math.abs(R.colaTaller(S)[3].t - S.t - 4 * 3 * 0.64) < 1e-6);
 // Una ausencia larga vacía toda la cola: 400 naves de nivel 5 son 400 minutos
 S = R.nuevo(); S.rd = { taller: 0 }; S.mis = []; S.naves = con(400, "carguero", 5, 3); S.naves.forEach(h => { h.rota = 1; }); R.avanzar(S, 399.5); ok.equal(R.averiadas(S).length, 1); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
-// Al instante: 1.000 aleaciones por nave; si no alcanza, las más fuertes primero
-S.naves = con(5, "carguero", 5, 3); S.naves[4].l = 9; S.naves.forEach(h => { h.rota = 1; }); S.ale = 2999; ok.equal(R.repararYaTodas(S), 2); ok(S.ale === 999 && !S.naves[4].rota && R.averiadas(S).length === 3);
-ok(!R.repararYa(S, S.naves[1].i)); S.ale = 4500; ok.equal(R.repararYaTodas(S), 3); ok.equal(S.ale, 1500);
-ok.equal(R.topes(S).ale, 100000);
+// Al instante: 100 aleaciones por nave; si no alcanza, las más fuertes primero
+S.naves = con(5, "carguero", 5, 3); S.naves[4].l = 9; S.naves.forEach(h => { h.rota = 1; }); S.ale = 299; ok.equal(R.repararYaTodas(S), 2); ok(S.ale === 99 && !S.naves[4].rota && R.averiadas(S).length === 3);
+ok(!R.repararYa(S, S.naves[1].i)); S.ale = 450; ok.equal(R.repararYaTodas(S), 3); ok.equal(S.ale, 150);
+S.naves = con(100, "carguero", 15, 3); S.naves.forEach(h => { h.rota = 1; }); S.ale = 10000; ok.equal(R.repararYaTodas(S), 100); ok.equal(S.ale, 0);
+delete S.al2; S.ale = 60000; R.completar(S); R.completar(S); ok.equal(S.ale, 6000);
+ok.equal(R.topes(S).ale, 10000);
 // Partida antigua con todas en reparación a la vez: pasa a la cola
 S.naves.forEach(h => { h.rota = 1; h.rep = { t0: S.t, t1: S.t + 40 }; }); R.completar(S); R.avanzar(S, 1); ok.equal(S.naves.filter(h => h.rep).length, 1);
 // Contenedores al momento, hasta llenar la bahía o agotar la materia

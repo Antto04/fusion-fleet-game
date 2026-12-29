@@ -22,7 +22,7 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - **Inicio:** un caza, un carguero, un explorador y un acorazado de nivel 1 y 3★, sin misiones en marcha.
 - **Fusión de cargueros, exploradores y acorazados:** mismo tipo y nivel dan una nave de un nivel más. Se necesitan 2 en los niveles 1-5, 3 en los 6-10 y 4 en los 11-14; el 15 es el máximo.
 - **Bahías:** 100 naves por tipo.
-- **⚙️ Taller:** las naves averiadas se reparan solas y gratis, de una en una: 1 minuto en los niveles 1-5, 2 en los 6-10 y 3 en los 11-15, empezando por la más fuerte. Cada nivel de chasis lo acorta un 2%. Al instante, 1.000 aleaciones por nave, una a una o con «Reparar todas». El almacén admite 100.000 aleaciones.
+- **⚙️ Taller:** las naves averiadas se reparan solas y gratis, de una en una: 1 minuto en los niveles 1-5, 2 en los 6-10 y 3 en los 11-15, empezando por la más fuerte. Cada nivel de chasis lo acorta un 2%. Al instante, 100 aleaciones por nave, una a una o con «Reparar todas». El almacén admite 10.000 aleaciones: las 100 naves.
 - **Tiempos de misión:** los cazas, como en Fusion Fleet: ida de 5 minutos como máximo (5 × velocidad del sector / velocidad de la nave más lenta, con potenciador), 10 de acción y la vuelta. El transporte sigue los mismos tiempos. Investigación y asedio duran una hora: 5 + 50 + 5.
 - **Plasma y aleaciones:** los traen los cargueros.
 
@@ -84,7 +84,7 @@ Cada edificio usa tus mejores piezas de un tipo, sueltas o montadas, sin gastarl
 | Planta | Motores | 5 motores de nivel 1-5, 6-10 u 11-15 (o superior) permiten crear naves de ese grupo. No cuentan las estrellas |
 | Puesto de mando | Ninguna | Misiones sin límite |
 
-Almacenes fijos: 100.000.000 de escombros y 2.000, 10.000 y 50.000 de cada materia (los de Fusion Fleet), 100.000 aleaciones y 10.000 de plasma.
+Almacenes fijos: 100.000.000 de escombros y 2.000, 10.000 y 50.000 de cada materia (los de Fusion Fleet), 10.000 aleaciones y 10.000 de plasma.
 
 ## Contenedores de naves
 

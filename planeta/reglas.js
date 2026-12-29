@@ -109,6 +109,7 @@
     // Misiones lanzadas con las reglas anteriores: regresan a su hora con el resultado ya decidido
     S.mis.forEach(m => { if (!m.fl) { m.fl = [{ s: m.ids, f: 0 }]; m.enc = 0; m.dec = "c"; m.win = Math.random() < m.p; m.lost = []; m.t2 = m.t1; m.tv = m.t1; m.gan.hallazgo = m.gan.hallazgo || 0; } });
     if (!S.ola) { S.plasma = TOPES.plasma; if (S.t >= S.bloq) S.escudoOn = true; S.ola = {}; S.pl6 = 1; vigilar(S); }   // almacén lleno al estrenar los ataques
+    if (!S.al2) { if (S.t || S.ale !== 60) { S.ale = Math.min(TOPES.ale, Math.round(S.ale / 10)); if (S.riv) S.riv.l.forEach(r => { r.ale = Math.round(r.ale / 10); }); } S.al2 = 1; }   // almacén y reparación, diez veces menores
     if (!S.pl6) { S.plasma /= 10; S.mis.forEach(m => { if (m.gan && m.gan.plasma) m.gan.plasma = Math.round(m.gan.plasma / 2); }); if (!S.ola.a) vigilar(S); S.pl6 = 1; }   // almacén y gasto, diez veces menores
     return S;
   }
@@ -136,14 +137,14 @@
   }
   const rend = (S, k) => S.rd && S.rd[k] !== undefined ? S.rd[k] : piezaDe(S, k)[2];   // S.rd fuerza un valor en comparaciones y pruebas
 
-  const TOPES = { esc: 1e8, ale: 100000, plasma: 10000 }, TOPE_MAT = [2000, 10000, 50000];   // escombros y materias, como en Fusion Fleet
+  const TOPES = { esc: 1e8, ale: 10000, plasma: 10000 }, TOPE_MAT = [2000, 10000, 50000];   // escombros y materias, como en Fusion Fleet
   const topes = () => TOPES;
   function sumar(S, k, n) {
     const t = topes(S);
     if (typeof k === "number") S.mat[k] = Math.min(Math.max(TOPE_MAT[k], S.mat[k]), S.mat[k] + n);
     else S[k] = Math.min(Math.max(t[k], S[k]), S[k] + n);
   }
-  const BAHIA = 100, REPARAR = 1000;             // aleaciones por reparación al instante
+  const BAHIA = 100, REPARAR = 100;              // aleaciones por reparación al instante
   const bahia = () => BAHIA;
   const ocupadas = (S, k) => S.naves.filter(h => h.k === k && !h.r).length + S.cont.filter(c => c.k === k).length;
   const lista = (S, h) => !h.rota && !h.mis;
@@ -659,7 +660,7 @@
   function rivales(S) {
     if (!S.riv || S.t >= S.riv.t1) {
       const P = Math.max(poder(S), 5 * ref(1));
-      S.riv = { t1: S.t + 720, l: [0.6, 0.8, 0.95, 1.1, 1.3].map(x => ({ n: nombre(), P: Math.round(P * x * (0.95 + 0.1 * Math.random())), esc: Math.round(P * x * (0.01 + 0.03 * Math.random())), ale: Math.round(Math.min(TOPES.ale, P * x * (0.01 + 0.02 * Math.random()))), on: Math.random() < 0.35 })) };
+      S.riv = { t1: S.t + 720, l: [0.6, 0.8, 0.95, 1.1, 1.3].map(x => ({ n: nombre(), P: Math.round(P * x * (0.95 + 0.1 * Math.random())), esc: Math.round(P * x * (0.01 + 0.03 * Math.random())), ale: Math.round(Math.min(TOPES.ale, P * x * (0.001 + 0.002 * Math.random()))), on: Math.random() < 0.35 })) };
     }
     return S.riv;
   }
