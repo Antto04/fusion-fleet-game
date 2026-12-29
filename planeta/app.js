@@ -231,9 +231,9 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
   }
   // Aviso de ataque, visible en todas las pantallas
   function alerta() { const w = R.enemigo(S), e = $("#alerta"); e.hidden = !w || V.tab === "planeta"; if (w) e.innerHTML = `🚨 Ataque de nivel ${w.sn} en <span data-r="${w.t1}"></span>`; }
-  let espera = 0; const raton = matchMedia("(hover:hover) and (pointer:fine)");
+  let espera = 0, pintado = 0; const raton = matchMedia("(hover:hover) and (pointer:fine)");
   function pintar() {
-    espera = 0;
+    espera = 0; pintado = Date.now();
     const f = document.activeElement, foco = f && f.id && f.tagName === "SELECT" ? (raton.matches ? "#" + f.id : "") :   // en un móvil, devolver el foco volvería a abrir el menú
        f && f.dataset && f.dataset.a ? `[data-a="${f.dataset.a}"][data-v="${f.dataset.v}"]` : "", ab = [...document.querySelectorAll("main details[open]")].map(d => d.dataset.d || "x");
     $("#rec").hidden = V.tab !== "planeta"; menu.recordar(); alerta(); recursos(); const sec = seccion(V.tab);
@@ -330,7 +330,7 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
     const n = Date.now(), dt = (n - ultimo) / 1000; ultimo = n;
     if (dt < 5) S.vis = S.t;
     const c = R.avanzar(S, dt / 60);
-    if (c) { espera = espera || n; guardar(); }
+    if (c || V.tab === "planeta" && n - pintado > 300000) { espera = espera || n; guardar(); }   // la luz del planeta cambia con la hora
     // Con un menú de selección abierto no se redibuja (se cerraría), salvo que lleve un minuto esperando
     const f = document.activeElement, elige = f && f.tagName === "SELECT" && f.closest("main");
     if (espera && (!elige || n - espera > 60000)) pintar(); else { recursos(); relojes(); finTemporada(); }

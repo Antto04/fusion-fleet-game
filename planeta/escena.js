@@ -37,23 +37,49 @@
   const POS = { escudo: [92, 392], mando: [320, 372], planta: [540, 402], astillero: [118, 526], taller: [530, 526], observatorio: [326, 536] };
   const CORTO = { mando: "Mando", astillero: "Astillero", planta: "Planta", taller: "Taller", escudo: "Escudo", observatorio: "Observ." };
 
-  function planeta(S, on) {
+  /* Cielo: depende de la hora del dispositivo y del nivel medio de los edificios.
+     Cada momento: hora, cielo con polvo, a medias y limpio (arriba y abajo), color de la luz, su fuerza y estrellas visibles */
+  const NOCHE = [["#1d1230", "#4d2745"], ["#141232", "#3a3160"], ["#0a1030", "#2a3f78"], "#10163c", 0.58, 1], DIA = [["#a05a58", "#f2b78f"], ["#7d86c4", "#ffe0c6"], ["#3a93da", "#d3f0fb"], "#ffffff", 0, 0];
+  const MOMENTOS = [[0, ...NOCHE], [5.2, ...NOCHE], [6.8, ["#6a3a62", "#f0a083"], ["#5f5796", "#ffbf9f"], ["#4c74b8", "#ffd3b0"], "#ff9a78", 0.14, 0.25], [8.8, ...DIA], [17.6, ...DIA], [19.6, ["#713558", "#ffb48a"], ["#59438a", "#ffae88"], ["#3d4f9e", "#ffac7c"], "#e0705a", 0.18, 0.3], [21.4, ...NOCHE], [24, ...NOCHE]];
+  function momento(h) {
+    const i = MOMENTOS.findIndex((m, j) => h < MOMENTOS[j + 1][0]), a = MOMENTOS[i], b = MOMENTOS[i + 1], p = (h - a[0]) / (b[0] - a[0]);
+    return { cielos: [1, 2, 3].map(k => [0, 1].map(z => mezcla(a[k][z], b[k][z], p))), luz: mezcla(a[4], b[4], p), f: a[5] + (b[5] - a[5]) * p, est: a[6] + (b[6] - a[6]) * p };
+  }
+  const aire = (L, h) => { const c = momento(h).cielos, q = L / 15; return [0, 1].map(z => q < 0.5 ? mezcla(c[0][z], c[1][z], 2 * q) : mezcla(c[1][z], c[2][z], 2 * q - 1)); };
+  // Tiñe un dibujo con la luz del momento; de noche se encienden las ventanas
+  function tinte(svg, h, ventanas) {
+    const m = momento(h), memo = {};
+    return svg.replace(/#[0-9a-f]{6}/g, c => memo[c] = memo[c] || (ventanas && c === "#5b2740" ? mezcla(c, "#ffdc82", Math.min(1, m.est * 1.2)) : c === "#74e3d0" ? c : mezcla(c, m.luz, m.f)));
+  }
+  const ESTRELLAS = (() => { let z = 11; const az = () => (z = (z * 16807) % 2147483647) / 2147483647; return Array.from({ length: 170 }, () => [Math.round(-600 + az() * 1840), Math.round(4 + az() * 290), (0.8 + az() * az() * 2.4).toFixed(1)]); })();
+  const nube = (x, y, e) => `<path transform="translate(${x} ${y}) scale(${e})" d="M-60 0a16 16 0 0 1 6 -30a26 26 0 0 1 46 -14a20 20 0 0 1 34 8a18 18 0 0 1 24 36z" fill="#ffffff"/>`;
+  function cielo(L, h) {
+    const q = L / 15, m = momento(h), [, abajo] = aire(L, h), dia = (h - 6) / 14, polvo = 1 - q, claro = 1 - m.est;
+    const sol = dia > 0 && dia < 1 ? `<g transform="translate(${Math.round(-20 + dia * 680)} ${Math.round(330 - Math.sin(dia * Math.PI) * 270)})"><circle r="60" fill="#fff1c9" opacity=".16"/><circle r="38" fill="#fff1c9" opacity=".28"/><circle r="22" fill="#fff6dc"/></g>` : "";
+    return `<path fill="url(#cielo)" d="M-600 0h1840v400h-1840z"/>
+<g fill="#fff1e8" opacity="${(m.est * (0.45 + 0.55 * q)).toFixed(2)}">${ESTRELLAS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>
+${sol}<g transform="translate(470 120) rotate(-16)"><circle r="100" fill="#ffe3c4" opacity="${(0.06 * q).toFixed(2)}"/><path d="M-150 0a150 30 0 0 1 300 0" fill="none" stroke="#ffd3ad" stroke-width="12"/><circle r="84" fill="url(#gig)"/><path d="M-82 -18q82 26 164 0M-78 30q78 24 156 0" stroke="#d96a68" stroke-width="9" fill="none" opacity=".55"/><g fill="none" opacity="${q.toFixed(2)}"><path d="M-70 -46q70 22 140 0M-60 58q60 18 120 0" stroke="#fff1e8" stroke-width="5" opacity=".55"/><path d="M-84 6q84 26 168 0" stroke="#c95a62" stroke-width="4" opacity=".5"/><ellipse cx="-34" cy="42" rx="15" ry="7" fill="#c95a62" opacity=".6"/></g><path d="M40 -74a84 84 0 0 1 -30 157q70 -60 30 -157z" fill="#8c3f5b" opacity=".45"/><path d="M-150 0a150 30 0 0 0 300 0" fill="none" stroke="#fff1e8" stroke-width="12"/><path d="M-150 0a150 30 0 0 0 300 0" fill="none" stroke="#c98f7f" stroke-width="2" opacity="${q.toFixed(2)}"/></g>
+<path fill="${abajo}" opacity="${(0.5 * polvo).toFixed(2)}" d="M-600 0h1840v400h-1840z"/>
+<g fill="${mezcla(abajo, "#fff1e8", 0.25)}" opacity="${(0.3 * polvo).toFixed(2)}"><path d="M-600 150q460 -40 920 0t920 0v34q-460 40 -920 0t-920 0z"/><path d="M-600 236q460 36 920 0t920 0v30q-460 -36 -920 0t-920 0z"/></g>
+<g opacity="${(Math.max(0, q - 0.4) * 1.3 * (0.25 + 0.75 * claro)).toFixed(2)}">${tinte(nube(110, 96, 0.9) + nube(236, 218, 0.6) + nube(-260, 130, 1.2) + nube(900, 110, 1.3) + nube(1120, 210, 0.8) + nube(-480, 220, 0.8), h)}</g>`;
+  }
+
+  const horaLocal = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+  function planeta(S, on, h = horaLocal()) {
     const b = k => {
       const [x, y] = POS[k], ast = !Reglas.EDIFICIOS[k], nv = ast ? [1, 3, 6, 10][Math.min(3, Math.floor(S.naves.length / 40))] : Reglas.piezaDe(S, k)[0], t = ast ? CORTO[k] : `${CORTO[k]}${nv ? " N" + nv : ""}`, w = t.length * 12.5 + 22;
-      return `<g role="button" tabindex="0" data-a="edificio" data-v="${k}" aria-label="${ast ? { mando: "Puesto de mando", astillero: "Astillero" }[k] : `${Reglas.EDIFICIOS[k].n}, ${Reglas.PIEZAS[Reglas.EDIFICIOS[k].t].toLowerCase()} de nivel ${Reglas.piezaDe(S, k)[0]}`}" transform="translate(${x} ${y})"><rect x="-90" y="-120" width="180" height="160" fill="transparent"/>${E[k](nv, on)}<rect class="et" x="${-w / 2}" y="8" width="${w}" height="32" rx="8"/><text y="32">${t}</text></g>`;
+      return `<g role="button" tabindex="0" data-a="edificio" data-v="${k}" aria-label="${ast ? { mando: "Puesto de mando", astillero: "Astillero" }[k] : `${Reglas.EDIFICIOS[k].n}, ${Reglas.PIEZAS[Reglas.EDIFICIOS[k].t].toLowerCase()} de nivel ${Reglas.piezaDe(S, k)[0]}`}" transform="translate(${x} ${y})"><rect x="-90" y="-120" width="180" height="160" fill="transparent"/>${tinte(E[k](nv, on), h, true)}<rect class="et" x="${-w / 2}" y="8" width="${w}" height="32" rx="8"/><text y="32">${t}</text></g>`;
     };
     const eds = Object.keys(Reglas.EDIFICIOS), L = eds.reduce((a, k) => a + Reglas.piezaDe(S, k)[0], 0) / eds.length, q = L / 15, suelo = (a, m, v) => q < 0.5 ? mezcla(a, m, 2 * q) : mezcla(m, v, 2 * q - 1);   // tierra roja, ocre y verde
     return `<svg viewBox="0 0 640 590" aria-label="Tu planeta">
-<defs><linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#713558"/><stop offset="1" stop-color="#ffb48a"/></linearGradient><linearGradient id="gig" x2="1" y2="1"><stop stop-color="#ffe3c4"/><stop offset="1" stop-color="#e8776d"/></linearGradient></defs>
-<path fill="url(#cielo)" d="M-600 0h1840v400h-1840z"/>
-${[[40, 40], [150, 86], [260, 30], [330, 90], [596, 44], [610, 190], [90, 170], [230, 150]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 + 1.5}" fill="#fff1e8"/>`).join("")}
-<g transform="translate(470 120) rotate(-16)"><path d="M-150 0a150 30 0 0 1 300 0" fill="none" stroke="#ffd3ad" stroke-width="12"/><circle r="84" fill="url(#gig)"/><path d="M-82 -18q82 26 164 0M-78 30q78 24 156 0" stroke="#d96a68" stroke-width="9" fill="none" opacity=".55"/><path d="M40 -74a84 84 0 0 1 -30 157q70 -60 30 -157z" fill="#8c3f5b" opacity=".45"/><path d="M-150 0a150 30 0 0 0 300 0" fill="none" stroke="#fff1e8" stroke-width="12"/></g>
-<path d="M-600 300q300 -60 600 -10q60 -70 120 -30t110 -10q70 -60 140 0t130 -14t140 30q300 20 600 0v200h-1840z" fill="${suelo("#d9705f", "#d9935a", "#b5b064")}"/>
+<defs><linearGradient id="cielo" x2="0" y2="1"><stop stop-color="${aire(L, h)[0]}"/><stop offset="1" stop-color="${aire(L, h)[1]}"/></linearGradient><linearGradient id="gig" x2="1" y2="1"><stop stop-color="#ffe3c4"/><stop offset="1" stop-color="#e8776d"/></linearGradient></defs>
+${cielo(L, h)}
+${tinte(`<path d="M-600 300q300 -60 600 -10q60 -70 120 -30t110 -10q70 -60 140 0t130 -14t140 30q300 20 600 0v200h-1840z" fill="${suelo("#d9705f", "#d9935a", "#b5b064")}"/>
 <path d="M-600 340q400 -40 640 -8q80 -46 160 -6t190 -4t250 4q300 -10 600 10v300h-1840z" fill="${suelo("#b9505a", "#b98549", "#7fa455")}"/>
 <path d="M-600 392q500 -44 900 -26t940 20v300h-1840z" fill="${suelo("#a14054", "#93803f", "#569350")}"/>
 <path d="M-600 470q600 -34 1000 -14t840 10v200h-1840z" fill="${suelo("#873450", "#75703c", "#3a7f4d")}"/>
 <g opacity="${(1 - q).toFixed(2)}"><ellipse cx="600" cy="462" rx="30" ry="8" fill="#6c2b3e"/><ellipse cx="22" cy="560" rx="40" ry="10" fill="#6c2b3e"/></g>
-<g pointer-events="none">${jardin(L)}</g>
+<g pointer-events="none">${jardin(L)}</g>`, h)}
 ${["escudo", "mando", "planta", "observatorio", "astillero", "taller"].map(b).join("")}
 ${on ? `<path d="M-40 480A360 330 0 0 1 680 480" fill="#74e3d0" opacity=".1"/><path d="M-40 480A360 330 0 0 1 680 480" fill="none" stroke="#74e3d0" stroke-width="4" opacity=".8" pointer-events="none"/>` : ""}
 </svg>`.replace('fill="#74e3d0" opacity=".1"/>', 'fill="#74e3d0" opacity=".1" pointer-events="none"/>');

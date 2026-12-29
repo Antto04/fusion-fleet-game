@@ -18,6 +18,7 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - **Puesto de mando:** no necesita piezas y no limita las misiones a la vez.
 - **Escudo planetario:** encendido, frena cualquier ataque y gasta 100 de plasma por hora. El almacén es de 10.000 y se empieza con él lleno. Las alas refuerzan la vida y el ataque de las naves que defienden sin escudo: 5% de base y 1% por nivel.
 - **Vegetación:** el suelo pasa de rojo a verde y brotan plantas según el nivel medio de los edificios.
+- **Cielo:** con ese mismo nivel desaparece el polvo, el aire se vuelve azul y el planeta anillado se ve más nítido. La luz sigue la hora del dispositivo: amanece hacia las 7:00, anochece entre las 19:30 y las 21:30, y de noche salen las estrellas y se encienden las ventanas.
 - **Bahías:** muestran siempre datos base; el potenciador solo se ve en las misiones y en el informe de escaneo.
 - **Inicio:** un caza, un carguero, un explorador y un acorazado de nivel 1 y 3★, sin misiones en marcha.
 - **Fusión de cargueros, exploradores y acorazados:** mismo tipo y nivel dan una nave de un nivel más. Se necesitan 2 en los niveles 1-5, 3 en los 6-10 y 4 en los 11-14; el 15 es el máximo.
