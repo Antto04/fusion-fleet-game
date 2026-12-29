@@ -222,14 +222,14 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
   }
   function pintar() {
     const f = document.activeElement, foco = f && f.id && f.tagName === "SELECT" ? "#" + f.id : f && f.dataset && f.dataset.a ? `[data-a="${f.dataset.a}"][data-v="${f.dataset.v}"]` : "", ab = [...document.querySelectorAll("main details[open]")].map(d => d.dataset.d || "x");
-    $("#rec").hidden = V.tab !== "planeta"; recursos(); const sec = seccion(V.tab);
+    $("#rec").hidden = $("#velo").hidden = V.tab !== "planeta"; menu.recordar(); recursos(); const sec = seccion(V.tab);
     $("#main").innerHTML = (sec[3] ? `<div class="sub">${sec[3].map(([k, n]) => btn("ir", k, n, { on: V.tab === k })).join("")}</div>` : "") + P[V.tab]();
     $("#modo").textContent = modo === "online" ? "Online" : "Libre";
     document.querySelectorAll("main details").forEach(d => { if (ab.includes(d.dataset.d || "x") && !(V.tab === "informes")) d.open = true; });
     $("#nav").innerHTML = SEC.map(([k, i, n]) => `<button data-a="ir" data-v="${k}" ${sec[0] === k ? 'aria-current="page"' : ""}><span aria-hidden="true">${i}</span>${n}</button>`).join("");
     relojes(); finTemporada(); if (foco && $(foco)) $(foco).focus({ preventScroll: true });
   }
-  const dialogo = h => { const d = $("#dlg"); d.innerHTML = h; if (!d.open) d.showModal(); };
+  const dialogo = h => { const d = $("#dlg"); d.className = ""; d.innerHTML = h; if (!d.open) d.showModal(); };
 
   const medallas = () => { try { return JSON.parse(localStorage.getItem("ff-planeta-medallas")) || []; } catch (e) { return []; } };
   function verCaza(h) {
@@ -302,6 +302,13 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
     reiniciar() { dialogo(`<h2 style="margin-top:0">¿Empezar de cero?</h2><p>Se borrará el progreso de este prototipo. Tu partida de Fusion Fleet no se toca.</p><div class="ops" style="justify-content:center">${btn("borrar", "", "Borrar y empezar")}${btn("cerrar", "", "Seguir jugando", { p: 1 })}</div>`); },
     borrar() { S = R.nuevo(modo === "online"); V = { ...vista0(), vel: V.vel }; $("#dlg").close(); }
   };
+  // Botones de la cabecera (menu.js)
+  const menu = Menu({
+    S: () => S, V: () => V, modo: () => modo, btn, F, imgL, dialogo, avisar, guardar, medallas,
+    pantalla: () => V.tab === "exp" && V.ver ? "informe" : V.tab === "exp" && V.L ? "preparar" : V.tab,
+    reemplazar(s, t) { S = s; V = { ...vista0(), vel: V.vel, ult: V.ult, lx: V.lx, l0: V.l0 }; R.avanzar(S, Math.max(0, Date.now() - t) / 60000); ultimo = Date.now(); pintar(); guardar(); scrollTo(0, 0); }
+  });
+  Object.assign(A, menu.acciones);
   const actuar = e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; if (!A[b.dataset.a](b.dataset.v)) pintar(); guardar(); };
 
   function latido() {
@@ -317,7 +324,7 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
     S = g && g.S && g.S.v === 1 ? R.completar(g.S) : R.nuevo(m === "online"); V = { ...vista0(), ...(g && g.V) };
     if (!P[V.tab]) V.tab = "planeta"; if (!V.ult) V.ult = {}; if (V.L && !R.MISIONES[V.L.k]) V.L = null; if (V.bah === undefined) V.bah = "caza";
     if (g && g.real) R.avanzar(S, Math.max(0, Date.now() - g.real) / 60000);
-    ultimo = Date.now(); $("#vel").value = V.vel; pintar(); guardar(); scrollTo(0, 0);
+    ultimo = Date.now(); $("#vel").value = V.vel; menu.aplicar(); pintar(); guardar(); scrollTo(0, 0);
   }
   function empezar(d) {
     let m = d && d.modo; if (!m) try { m = localStorage.getItem("ff-planeta-modo"); } catch (e) { /* sin almacenamiento */ }
@@ -325,6 +332,7 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
     document.addEventListener("click", actuar);
     document.addEventListener("change", e => { const x = e.target.dataset; if (e.target.id === "sector" && V.L) { V.L.sn = +e.target.value; pintar(); guardar(); return; } if (x.ins !== undefined) { V.L.fl[+x.ins].f = +e.target.value; pintar(); return; } if (x.mt !== undefined) { V.mt[+x.mt] = e.target.value; pintar(); return; } if (x.nom !== undefined) { R.nombrePuesto(S, +x.nom, e.target.value); pintar(); guardar(); return; } if (!x.caza || !e.target.value) return; const [l, s] = e.target.value.split("-").map(Number); R.cambiarPieza(S, +x.caza, +x.t, l, s); const h = S.naves.find(n => n.i === +x.caza); if (h) verCaza(h); pintar(); guardar(); });
     document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("g[data-a]")) { e.preventDefault(); actuar(e); } });
+    $("#dlg").addEventListener("click", e => { if (e.target === e.currentTarget && e.target.className === "menu") e.target.close(); });
     $("#dlg").addEventListener("cancel", e => { if (S.online && S.t >= S.fin) e.preventDefault(); });
     $("#vel").addEventListener("change", e => { V.vel = +e.target.value; guardar(); });
     setInterval(latido, 1000); setInterval(guardar, 10000);

@@ -33,6 +33,14 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - Tarjetas de nave, con una vista simplificada opcional, y selección directa de sector.
 - Imágenes de piezas, cazas, contenedor, sectores, mundos y ligas.
 
+## Botones de la cabecera
+
+Como en Fusion Fleet (`menu.js`): ayuda de la pantalla actual, consejos, guardado, ajustes de color y perfil.
+
+- **Guardado:** archivo con sello que detecta cambios, también como texto, y 3 copias automáticas, una por hora. A los 3 días sin guardar un archivo aparece un aviso.
+- **Ajustes:** color de la interfaz, líneas de los bloques y tinte. Cada modo guarda los suyos.
+- **Perfil:** nombre, fecha de inicio, liga, poder y las 5 mejores insignias. Se comparte entre los dos modos.
+
 ## Observatorio
 
 - Cada tanda trae 10 planetas con una calidad estimada; se escanea uno y los demás se pierden.
