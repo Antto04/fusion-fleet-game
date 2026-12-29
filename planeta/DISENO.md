@@ -16,7 +16,8 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - **Laboratorio:** se conserva y tendrá más bonificaciones.
 - **🏗️ Planificación:** los edificios no tienen niveles ni obras. Los mejoran tus piezas de un tipo, y hacen falta 5 (ver «Edificios y piezas»).
 - **Puesto de mando:** no necesita piezas y no limita las misiones a la vez.
-- **Escudo planetario:** mientras está activo consume plasma, impide que se pierdan recursos y suma un bonus a la defensa: 5% de base y 1% por nivel de alas (6% con nivel 1 y 20% con nivel 15, a 3★).
+- **Escudo planetario:** encendido, frena cualquier ataque y gasta 1.000 de plasma por hora. El almacén es de 100.000 y se empieza con él lleno. Las alas refuerzan la vida y el ataque de las naves que defienden sin escudo: 5% de base y 1% por nivel.
+- **Inicio:** un caza, un carguero, un explorador y un acorazado de nivel 1 y 3★, sin misiones en marcha.
 - **Fusión de cargueros, exploradores y acorazados:** mismo tipo y nivel dan una nave de un nivel más. Se necesitan 2 en los niveles 1-5, 3 en los 6-10 y 4 en los 11-14; el 15 es el máximo.
 - **Bahías:** 100 naves por tipo.
 - **⚙️ Taller:** las naves averiadas se reparan solas y gratis, de una en una: 1 minuto en los niveles 1-5, 2 en los 6-10 y 3 en los 11-15, empezando por la más fuerte. Cada nivel de chasis lo acorta un 2%. Al instante, 1.000 aleaciones por nave, una a una o con «Reparar todas». El almacén admite 100.000 aleaciones.
@@ -57,12 +58,12 @@ Cada una admite solo un tipo de nave, en flotillas de 10 y con 100 naves como m�
 | Exploración | Cazas, una flotilla completa | 6,6% por sector | Una pieza por flotilla según la insignia, materia, partes de hallazgo y rescates (30%) |
 | Combate | Cazas, 10 | Siempre | Escombros, materia y rescates (20%) |
 | Hallazgo | Cazas, 10, y partes | Flota de élite | Nave del nivel del sector, escombros y materia |
-| Transporte | Cargueros | No | Plasma o aleaciones: 20 × nivel^0,8 × estrellas por carguero, +12% por sector |
+| Transporte | Cargueros | No | Aleaciones: 20 × nivel^0,8 × estrellas por carguero, +12% por sector. Plasma: 20 veces esa cantidad |
 | Investigación | Exploradores | No | Por explorador: una pieza con probabilidad igual a su escaneo en exploración, y una nave abandonada igual a su escaneo en combate |
-| Asedio | Acorazados | Entre el 50% y el 90% de los acorazados enviados | Escombros |
+| Asedio | Acorazados | Los mismos que en combate | Como el combate, con los escombros × 100 si se gana |
 
 - **Cazas:** enemigos, escombros y materia son los de Fusion Fleet. Escombros: 5 × nivel de cada rival destruido, +5% por sector (sin ese extra en exploración), también en la derrota. Materia: 10 × (sector − 1) más 0-20; 80 + 20 × (sector − 6) más 0-40; 400 + 100 × (sector − 11) más 0-200.
-- **Asedio:** 30 × nivel de cada acorazado destruido, +5% por sector.
+- **Acorazados:** las estadísticas de un caza con sus cinco piezas de ese nivel y estrellas, con la vida y el ataque × 10.
 - **Fases:** ida, informe de escaneo (combatir o retirarse) si hay rival, acción y regreso. Los resultados se recogen solos y quedan en Informes.
 - **Averías:** las naves vencidas vuelven averiadas en lugar de perderse.
 - **Exploradores:** sus únicas estadísticas son los dos escaneos de Fusion Fleet según nivel y estrellas (exploración 52-100% y combate 4-100%, por el multiplicador de estrellas). Desde el 100% el hallazgo es seguro. No luchan ni defienden. El sector pide exploradores de su mismo nivel o superior.
@@ -81,7 +82,7 @@ Cada edificio usa tus mejores piezas de un tipo, sueltas o montadas, sin gastarl
 | Planta | Motores | 5 motores de nivel 1-5, 6-10 u 11-15 (o superior) permiten crear naves de ese grupo. No cuentan las estrellas |
 | Puesto de mando | Ninguna | Misiones sin límite |
 
-Almacenes fijos: 100.000.000 de escombros y 2.000, 10.000 y 50.000 de cada materia (los de Fusion Fleet), 100.000 aleaciones y 5.000 de plasma. El escudo gasta 50 de plasma por hora y 100 por ataque recibido.
+Almacenes fijos: 100.000.000 de escombros y 2.000, 10.000 y 50.000 de cada materia (los de Fusion Fleet), 100.000 aleaciones y 100.000 de plasma.
 
 ## Contenedores de naves
 
@@ -97,25 +98,27 @@ Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%
 
 - La flota inicial incluye un carguero.
 - Las naves derrotadas quedan averiadas; no se pierden.
-- Recibir un ataque también gasta plasma.
-- Sin escudo, perder una defensa cuesta el 30% de escombros y aleaciones. Nunca se roban naves ni materias.
+- **Flotas enemigas (los dos modos):** cada minuto sin ataques suma un 1% a la probabilidad de que venga una; de media, cada 12 minutos. El escudo las frena sin coste.
+- **Composición:** se forman como en un combate de los sectores 1-15, elegido con los pesos de nivel de las piezas. Los niveles altos son raros.
+- **Defensa:** tardan de 1 a 5 minutos en llegar. Defienden los cazas y acorazados libres. Las misiones automáticas de esas naves que puedan volver a tiempo se pausan y luego siguen donde estaban; las manuales no se interrumpen. Se puede encender el escudo antes de que lleguen.
+- **Resultado:** los rivales destruidos dan sus escombros. Perder cuesta el 10% de escombros y aleaciones; nunca naves ni materias. Las averiadas van al taller.
 - Estrellas al fusionar, como en las piezas: gana la más repetida y, si no hay, la media a la baja.
 - Si no hay aleaciones para todas, se reparan primero las naves más fuertes.
 - Atacar exige 3 naves listas; máximo 10 ataques al día. Una victoria da el 30% de los recursos del rival si no tiene escudo.
-- En el modo online llega un ataque cada 8-16 horas. La temporada dura 30 días de juego.
+- La temporada dura 30 días de juego.
 
 ## Ritmo medido
 
-`node planeta/simular.js 30 3`: 3 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00, sin automatizar misiones. Con `7 2 online auto`, 2 partidas que las automatizan, salvo combates y hallazgos.
+`node planeta/simular.js 30 2`: 2 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00, sin automatizar misiones. Con `7 1 online auto`, una partida que las automatiza, salvo combates y hallazgos.
 
 | Día | Poder sin automatizar | Liga | Poder automatizando | Liga |
 |---|---|---|---|---|
-| 1 | 327.715 | Novatos de hierro | 302.100 | Novatos de hierro |
-| 3 | 1.278.443 | Pilotos de bronce | 1.385.585 | Pilotos de bronce |
-| 7 | 2.777.051 | Pilotos de plata | 3.205.548 | Pilotos de oro |
-| 14 | 3.879.495 | Pilotos de oro | | |
-| 21 | 4.488.688 | Comandantes de platino | | |
-| 30 | 5.104.761 | Comandantes de diamante | | |
+| 1 | 305.005 | Novatos de hierro | 299.993 | Novatos de hierro |
+| 3 | 1.377.173 | Pilotos de bronce | 4.099.523 | Comandantes de platino |
+| 7 | 3.617.313 | Pilotos de oro | 7.296.769 | Destructores supremos |
+| 14 | 5.195.221 | Comandantes de diamante | | |
+| 21 | 6.175.900 | Piratas espaciales | | |
+| 30 | 7.120.007 | Destructores supremos | | |
 
 Con tan pocas partidas, las cifras son orientativas.
 

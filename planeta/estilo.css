@@ -130,3 +130,4 @@ textarea{font:13px/1.4 monospace;width:100%;border:0;border-radius:8px;padding:8
 @media(max-width:480px){h1 span{width:min-content}h1 small{display:block;font-weight:500}}
 .menu{padding-bottom:0}.menu .pegado{bottom:0;padding:12px 0 18px}
 #velo #vel{max-width:none}
+#alerta{flex:1 0 100%;background:var(--mal);color:#2b1018;font-size:15px}

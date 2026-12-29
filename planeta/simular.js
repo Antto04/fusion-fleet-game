@@ -39,7 +39,7 @@ function jugar(S) {
     }
   };
   const todo = k => sn => R.mejores(S, k, sn), dos = k => sn => R.flotilla(S, k, sn, R.flotilla(S, k, sn, []));
-  probar("transporte", todo("transporte"), S.plasma < 1500 ? "plasma" : "ale");
+  probar("transporte", todo("transporte"), S.plasma < 40000 ? "plasma" : "ale");
   // Investigación: el sector que más compensa entre nivel y número de exploradores
   const vale = sn => { const q = R.previsto(S, "investigacion", sn, R.mejores(S, "investigacion", sn)); return q.av ? 0 : sn * (q.gan.pz + 5 * q.naves); };
   probar("investigacion", todo("investigacion"), "", Array.from({ length: 15 }, (_, i) => i + 1).reduce((a, b) => vale(b) >= vale(a) ? b : a));
@@ -65,4 +65,5 @@ const md = f => (todas.reduce((a, S) => a + f(S), 0) / partidas).toFixed(0);
 console.log("aleaciones gastadas en reparar:", md(S => S.gRep || 0), "| averías:", md(S => S.nr), "| pagadas al instante:", md(S => S.nYa || 0), "| contenedores:", md(S => S.cre || 0), "| ciclos automáticos:", md(S => S.cic || 0), "| fusiones:", md(S => S.fus));
 console.log("misiones:", ["exploracion", "combate", "hallazgo", "transporte", "investigacion", "asedio"].map(k => k + " " + md(S => (S.lz || {})[k] || 0) + " (sector " + (todas.reduce((a, S) => a + ((S.sec || {})[k] || 0), 0) / Math.max(1, todas.reduce((a, S) => a + ((S.lz || {})[k] || 0), 0))).toFixed(1) + ")").join(", "), "| informes:", md(S => S.dec || 0), "retiradas:", md(S => S.ret || 0), "| bahías:", md(S => R.enBahia(S, 1).length), md(S => R.enBahia(S, 2).length));
 console.log("investigación, por misión: " + [0, 1].map(j => (todas.reduce((a, S) => a + S.iv[j], 0) / todas.reduce((a, S) => a + S.lz.investigacion, 0)).toFixed(1)).join(" piezas y ") + " naves");
+console.log("flotas enemigas frenadas por el escudo: " + md(S => S.ola.fr || 0) + " | plasma final: " + md(S => S.plasma));
 console.log("partidas con más de un turno bloqueado al día:", atascos, "de", partidas);
