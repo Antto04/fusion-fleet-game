@@ -7,7 +7,11 @@ for (let n = 0; n < 2000; n++) {
   S = R.nuevo(); let r = R.ataque(S); ok(r.on && S.esc === 600 && S.ale === 60);
   S = R.nuevo(); S.escudoOn = false; r = R.ataque(S); ok.equal(S.esc, r.gana ? 600 : 420);
 }
-S.ed.escudo = 15; ok.equal(Math.round(R.bonusEscudo(S) * 100), 20); S.ed.escudo = 1; ok.equal(Math.round(R.bonusEscudo(S) * 100), 6);
+// Escudo: 5% de base y 1% por nivel de la mejor electrónica, con el efecto de sus estrellas
+const elec = (...ps) => { const S = R.nuevo(); S.naves = []; S.mis = []; ps.forEach(([l, s]) => { S.piezas[4 * 75 + (l - 1) * 5 + s - 1]++; }); return +(R.bonusEscudo(S) * 100).toFixed(2); };
+ok.equal(elec(), 5); ok.equal(elec([1, 3]), 6); ok.equal(elec([15, 3]), 20); ok.equal(elec([15, 1]), 12.5); ok.equal(elec([15, 2]), 16.25); ok.equal(elec([15, 4]), 21.5); ok.equal(elec([15, 5]), 23);
+ok.equal(elec([10, 1], [6, 3]), 11);                                             // manda el rendimiento, no el nivel
+S = R.nuevo(); S.naves[0].p[4] = [9, 3]; ok.equal(Math.round(R.bonusEscudo(S) * 100), 14); ok.deepEqual(R.piezaDe(S, "escudo"), [9, 3, 9]);   // también cuenta si está montada
 // Fusión: 2, 3 o 4 naves según el nivel; nunca por encima de 15, ni cazas, ni averiadas
 for (let l = 1; l <= 14; l++) {
   const n = l <= 5 ? 2 : l <= 10 ? 3 : 4;
@@ -18,9 +22,9 @@ S.naves = con(8, "carguero", 15, 3); ok.equal(R.fusionar(S, "carguero", 15), nul
 S.naves = con(2, "carguero", 1, 3); S.naves[0].rota = 1; ok.equal(R.fusionar(S, "carguero", 1), null);
 // Taller: 400 naves a la vez en una hora exacta
 S = R.nuevo(); S.mis = []; S.naves = Object.keys(R.NAVES).flatMap((k, j) => con(100, k, 5, 3).map(h => ({ ...h, p: k === "caza" ? R.PIEZAS.map(() => [5, 3]) : undefined, i: h.i + j * 100, rota: 1 })));
-ok.equal(R.repararTodas(S), 400); R.avanzar(S, 59); ok.equal(R.averiadas(S).length, 400); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
+S.rd = { taller: 1 }; ok.equal(R.repararTodas(S), 400); R.avanzar(S, 59); ok.equal(R.averiadas(S).length, 400); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
 // Al instante: gasta justo lo indicado, también si ya estaban en reparación
-S.ed.taller = 15; S.naves.forEach(h => { h.rota = 1; }); R.repararTodas(S); R.avanzar(S, 17); ok.equal(R.averiadas(S).length, 400); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
+S.rd = { taller: 15 }; S.naves.forEach(h => { h.rota = 1; }); R.repararTodas(S); R.avanzar(S, 17); ok.equal(R.averiadas(S).length, 400); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
 S.naves.forEach(h => { h.rota = 1; }); R.repararTodas(S); S.ale = R.costeRepTodas(S) + 7; ok.equal(R.repararYaTodas(S), 400); ok.equal(S.ale, 7);
 S.naves[0].rota = 1; S.ale = 0; ok.equal(R.repararYaTodas(S), 0);
 // Bahías de 100 desde el principio
@@ -47,9 +51,9 @@ for (let j = 0; j < 200; j++) {
 S.naves.forEach(h => { delete h.rota; }); R.avanzar(S, 60); S.naves.forEach(h => { delete h.rota; }); ok(R.atacar(S, 1)); ok.equal(S.bloq, S.t + 240); ok.equal(R.atacar(R.nuevo(), 0), null);
 // La temporada se detiene a los 30 días
 S = R.nuevo(true); R.avanzar(S, 60 * 24 * 40); ok.equal(S.t, S.fin);
-// Partida antigua con niveles de astillero: se retiran y se devuelve la obra
-S = R.nuevo(); S.ed.astillero = 1; S.obras = [{ k: "astillero", t0: 0, t1: 7 }]; R.completar(S);
-ok(S.ed.astillero === undefined && !S.obras.length && S.esc === 730 && S.ale === 80);
+// Partida antigua con niveles de edificios: se retiran y se devuelven las obras
+S = R.nuevo(); S.ed = { mando: 2, planta: 1, taller: 1, escudo: 1, astillero: 1 }; S.obras = [{ k: "astillero", t0: 0, t1: 7 }, { k: "mando", t0: 0, t1: 9 }]; R.completar(S); R.avanzar(S, 10);
+ok(!S.ed && !S.obras && S.esc === 600 + 130 + 272 && S.ale === 60 + 20 + 43);
 // Observatorio: un planeta por tanda, 20 naves por estrella, bonus de 12 horas y siguiente tanda al acabar
 S = R.nuevo(); S.mis = []; R.tanda(S); ok.equal(S.mun.b.length, 10); ok.equal(R.escanear(S, 0), null);
 S.naves.push({ i: 5000, k: "explorador", l: 15, s: 5 }); ok.equal(R.fallo(S), 0); ok(S.mun.b.every(p => R.calidad(S, p) === p.s));
@@ -91,5 +95,5 @@ if (S.mis.length) { ok(R.pendiente(S, S.mis[0])); R.combatir(S, S.mis[0].i); R.a
 // Misión guardada con las reglas anteriores
 S = R.nuevo(); const v0 = S.naves.slice(0, 3); S.mis = [{ i: 77, k: "combate", sn: 1, ids: v0.map(h => h.i), p: 1, r: 1, ec: 0, gan: { esc: 50 }, t0: 0, t1: 20 }]; S.naves.forEach(h => { delete h.mis; }); v0.forEach(h => { h.mis = 77; }); R.completar(S); R.avanzar(S, 21); ok(!S.mis.length && S.esc === 650 && v0.every(h => !h.mis));
 // Fusión por casillas: la vista previa coincide con el resultado
-S = flota(0); S.cajas = 3000; R.abrirCajas(S, 3000); S.ed.mando = 15; const mk = ["0-1", "1-1", "2-3"], vf = R.verFusion(S, mk, [1, 2, 3], true), e1 = S.esc; ok.equal(R.fusionMarcada(S, mk, [1, 2, 3], true), vf.n); ok.equal(S.esc - e1, vf.esc);
+S = flota(0); S.cajas = 3000; R.abrirCajas(S, 3000); S.rd = { mando: 15 }; const mk = ["0-1", "1-1", "2-3"], vf = R.verFusion(S, mk, [1, 2, 3], true), e1 = S.esc; ok.equal(R.fusionMarcada(S, mk, [1, 2, 3], true), vf.n); ok.equal(S.esc - e1, vf.esc);
 console.log("Todo correcto");

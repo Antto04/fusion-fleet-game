@@ -1,4 +1,4 @@
-/* Dibujos SVG: el planeta y las naves. Cada edificio crece en los niveles 3, 6 y 10; el astillero, con el tamaño de la flota. */
+/* Dibujos SVG: el planeta y las naves. Cada edificio crece con rendimiento 3, 6 y 10; el astillero, con el tamaño de la flota. */
 (function () {
   const fase = l => l >= 10 ? 3 : l >= 6 ? 2 : l >= 3 ? 1 : 0;
   const caja = (x, y, w, h, c = "#fbd9bd") => `<path d="M${x} ${y}h${w}v${h}h-${w}z" fill="${c}"/><path d="M${x + w * .62} ${y}h${w * .38}v${h}h-${w * .38}z" fill="#9d4a52" opacity=".45"/>`;
@@ -17,8 +17,8 @@
 
   function planeta(S, on) {
     const b = k => {
-      const [x, y] = POS[k], ast = k === "astillero" || k === "observatorio", nv = ast ? [1, 3, 6, 10][Math.min(3, Math.floor(S.naves.length / 40))] : S.ed[k], t = ast ? CORTO[k] : `${CORTO[k]} ${nv}`, w = t.length * 12.5 + 22, ob = S.obras.some(o => o.k === k);
-      return `<g role="button" tabindex="0" data-a="edificio" data-v="${k}" aria-label="${ast ? CORTO[k] : `${Reglas.EDIFICIOS[k].n}, nivel ${nv}`}${ob ? ", en obras" : ""}" transform="translate(${x} ${y})"><rect x="-90" y="-120" width="180" height="160" fill="transparent"/>${E[k](nv, on)}${ob ? `<path d="M-60 0v-74h120v74M-60 -37h120M-60 0l60 -37l60 37M-60 -37l60 -37l60 37" stroke="#ffd3ad" stroke-width="4" fill="none"/>` : ""}<rect class="et" x="${-w / 2}" y="8" width="${w}" height="32" rx="8"/><text y="32">${t}</text></g>`;
+      const [x, y] = POS[k], ast = k === "astillero" || k === "observatorio", nv = ast ? [1, 3, 6, 10][Math.min(3, Math.floor(S.naves.length / 40))] : Reglas.rend(S, k), t = ast ? CORTO[k] : `${CORTO[k]} N${Reglas.piezaDe(S, k)[0]}`, w = t.length * 12.5 + 22;
+      return `<g role="button" tabindex="0" data-a="edificio" data-v="${k}" aria-label="${ast ? CORTO[k] : `${Reglas.EDIFICIOS[k].n}, ${Reglas.PIEZAS[Reglas.EDIFICIOS[k].t].toLowerCase()} de nivel ${Reglas.piezaDe(S, k)[0]}`}" transform="translate(${x} ${y})"><rect x="-90" y="-120" width="180" height="160" fill="transparent"/>${E[k](nv, on)}<rect class="et" x="${-w / 2}" y="8" width="${w}" height="32" rx="8"/><text y="32">${t}</text></g>`;
     };
     return `<svg viewBox="0 0 640 590" aria-label="Tu planeta">
 <defs><linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#713558"/><stop offset="1" stop-color="#ffb48a"/></linearGradient><linearGradient id="gig" x2="1" y2="1"><stop stop-color="#ffe3c4"/><stop offset="1" stop-color="#e8776d"/></linearGradient></defs>

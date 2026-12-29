@@ -27,7 +27,6 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .et{fill:#21131f}.escena text{font:600 24px Saira,sans-serif;fill:#fff1e8;text-anchor:middle}
 .fila{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--pan2)}
 .fila>div:not(.nv){flex:1 1 200px}.fila>.nv{flex:none;width:112px}
-.niv{flex:none;font-size:30px;font-weight:700;line-height:1;color:var(--luz);width:44px;text-align:center}
 .zona{background:var(--pan);border-radius:14px;padding:16px;margin:14px 0}
 .barra{height:8px;border-radius:4px;background:#5e4055;overflow:hidden;margin-top:6px}
 .barra i{display:block;height:100%;background:var(--sol)}
@@ -108,3 +107,5 @@ ol{margin:4px 0;padding-left:28px}ol li{border:0;padding:2px 0;font-size:14px}
 .volver button{flex:none}.volver h2{line-height:1.05}.ch[aria-pressed=true]:disabled{opacity:1}
 .bahias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.bahias button{padding:6px 2px;font-size:15px;line-height:1.25}.bahias small{display:block;color:inherit;font-weight:500}
 @media(max-width:600px){#vel{max-width:160px}.tipos button{font-size:12px;letter-spacing:-.2px}.tres button{padding-inline:12px;font-size:15px}}
+.rends{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-top:8px}.rends b{display:block}.pot p{margin:6px 0}
+.fila.pot:has(dl){align-items:flex-start}.pot dd small{white-space:nowrap}

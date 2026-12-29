@@ -12,11 +12,11 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - **Astillero:** una bahía por tipo de nave. No tiene niveles: admite cualquier pieza y nave desde el principio.
 - **🏭 Planta de procesamiento:** sustituye a los contenedores de materia. El jugador elige el tipo de nave; el nivel y las estrellas salen al azar con los pesos de Fusion Fleet.
 - **Laboratorio:** se conserva y tendrá más bonificaciones.
-- **🏗️ Planificación:** mejora el centro de mando, la planta, el taller y el escudo, y muestra qué se gana con cada nivel.
-- **Escudo planetario:** mientras está activo consume plasma, impide que se pierdan recursos y suma un bonus a la defensa, del 6% (nivel 1) al 20% (nivel 15).
+- **🏗️ Planificación:** los edificios no tienen niveles ni obras. Los mejora la mejor pieza de un tipo, suelta o montada, sin gastarla (ver «Edificios y piezas»).
+- **Escudo planetario:** mientras está activo consume plasma, impide que se pierdan recursos y suma un bonus a la defensa: 5% de base y 1% por nivel de electrónica (6% con nivel 1 y 20% con nivel 15, a 3★).
 - **Fusión de cargueros, exploradores y acorazados:** mismo tipo y nivel dan una nave de un nivel más. Se necesitan 2 en los niveles 1-5, 3 en los 6-10 y 4 en los 11-14; el 15 es el máximo.
 - **Bahías:** 100 naves por tipo. El taller admite 500, así que cabe toda la flota.
-- **⚙️ Taller:** "Reparar todas" arregla toda la flota a la vez, gratis: 60 minutos con el taller a nivel 1 y 18 a nivel 15. Con aleaciones, al instante; el coste depende del nivel de la nave y baja un 3% por nivel del taller.
+- **⚙️ Taller:** "Reparar todas" arregla toda la flota a la vez, gratis: 60 minutos con un chasis de nivel 1 y 18 con uno de nivel 15. Con aleaciones, al instante; el coste depende del nivel de la nave y baja un 3% por nivel de chasis.
 - **Plasma y aleaciones:** los traen los cargueros.
 
 ## Traído de Fusion Fleet
@@ -49,11 +49,23 @@ Cinco tipos: exploración, combate, transporte, asedio y hallazgo. Vuelan en flo
 - **Automatización:** repite la misión. Solo combate si no se prevén averías; se detiene si las hay, si falta algún requisito o a las 48 horas sin entrar. Con la bahía de rescate llena, desmonta los rescatados.
 - El centro de mando limita las rutas a la vez, a diferencia de Fusion Fleet.
 
+## Edificios y piezas
+
+Rendimiento = nivel de la pieza × efecto de sus estrellas: 1★ −50%, 2★ −25%, 3★ sin cambios, 4★ +10%, 5★ +20%. Cuenta la pieza con mayor rendimiento (de 0 a 18).
+
+| Edificio | Pieza | Efecto por punto de rendimiento | Estado |
+|---|---|---|---|
+| Escudo planetario | Electrónica | +1% de defensa sobre el 5% de base; +60 de depósito de plasma sobre 200 (gasto fijo: 12 por hora) | Decidido |
+| Centro de mando | Propulsor | Una misión a la vez más cada 3 puntos; almacenes mayores | Propuesta |
+| Planta de procesamiento | Motor | −5% de tiempo; una línea más cada 4 puntos; naves 6-10 desde 4 y 11-15 desde 8 | Propuesta |
+| Taller | Chasis | −3 minutos sobre 63 y −3% de coste al instante | Propuesta |
+| Observatorio | Alas | +1% de escaneo de planetas | Propuesta |
+
 ## Contenedores de naves
 
-| Contenedor | Materia | Coste | Planta | Nivel de la nave |
+| Contenedor | Materia | Coste | Rendimiento de motor | Nivel de la nave |
 |---|---|---|---|---|
-| Básico | Base | 100 | 1 | 1-5 |
+| Básico | Base | 100 | 0 | 1-5 |
 | Avanzado | Avanzada | 400 | 4 | 6-10 |
 | Divino | Divina | 1.200 | 8 | 11-15 |
 
@@ -61,7 +73,6 @@ Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%
 
 ## Propuestas incluidas en el prototipo
 
-- El centro de mando limita el nivel de los demás edificios.
 - La flota inicial incluye un carguero.
 - Las naves derrotadas quedan averiadas; no se pierden.
 - Recibir un ataque también gasta plasma.
@@ -76,25 +87,27 @@ Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%
 
 | Nivel | Reparar un caza | Reparar un acorazado | Trae un carguero de 3★ |
 |---|---|---|---|
-| 1 | 15 | 45 | 70 |
-| 5 | 197 | 591 | 375 |
-| 10 | 597 | 1.791 | 919 |
-| 15 | 1.142 | 3.427 | 1.637 |
+| 1 | 15 | 44 | 70 |
+| 5 | 191 | 573 | 375 |
+| 10 | 579 | 1.738 | 919 |
+| 15 | 1.108 | 3.325 | 1.637 |
 
-Costes con el taller a nivel 1; carga por viaje a un sector igual al nivel. El jugador simulado paga al instante una parte pequeña de las reparaciones y espera en el resto.
+Costes con un chasis de nivel 1 y 3★; carga por viaje a un sector igual al nivel. El jugador simulado paga al instante alrededor de la mitad de las reparaciones y espera en el resto.
 
 ## Ritmo medido
 
-`node planeta/simular.js 30 12`: 12 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00. Poder medio y liga que le corresponde.
+`node planeta/simular.js 30 8`: 8 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00. Poder medio y liga que le corresponde.
 
-| Día | Centro de mando | Otros edificios | Poder | Liga |
-|---|---|---|---|---|
-| 1 | 3,0 | 2,3 | 228.221 | Novatos de hierro |
-| 3 | 6,3 | 5,7 | 988.124 | Novatos de hierro |
-| 7 | 9,1 | 8,4 | 2.376.736 | Pilotos de plata |
-| 14 | 11,3 | 11,0 | 3.533.456 | Pilotos de oro |
-| 21 | 12,6 | 12,1 | 4.183.481 | Comandantes de platino |
-| 30 | 13,3 | 12,9 | 4.765.810 | Comandantes de platino |
+| Día | Rendimiento medio de los edificios | Poder | Liga |
+|---|---|---|---|
+| 1 | 12,8 | 292.483 | Novatos de hierro |
+| 3 | 14,9 | 1.121.798 | Pilotos de bronce |
+| 7 | 16,4 | 2.634.724 | Pilotos de plata |
+| 14 | 17,0 | 3.755.653 | Pilotos de oro |
+| 21 | 17,3 | 4.459.160 | Comandantes de platino |
+| 30 | 17,5 | 5.024.768 | Comandantes de diamante |
+
+Los edificios se acercan al máximo en la primera semana. Los escombros solo compran contenedores de piezas y las aleaciones solo pagan reparaciones al instante.
 
 Es una estimación con decisiones sencillas: hay que contrastarla con partidas reales.
 

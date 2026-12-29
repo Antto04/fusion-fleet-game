@@ -10,7 +10,6 @@ function jugar(S) {
   const rep = R.costeRepTodas(S); S.nr = (S.nr || 0) + R.averiadas(S).length;
   if (rep && rep <= S.ale * 0.5) { const n = R.averiadas(S).length; R.repararYaTodas(S); S.gRep = (S.gRep || 0) + rep; S.nYa = (S.nYa || 0) + n; } else R.repararTodas(S);
   for (const k of ["carguero", "explorador", "acorazado"]) S.fus = (S.fus || 0) + R.fusionarTodo(S, k);
-  for (const k of Object.keys(S.ed).sort((a, b) => S.ed[a] - S.ed[b] || (a === "mando" ? -1 : 1))) R.mejorar(S, k);
   for (let n = 0; n < 6; n++) for (let g = 2; g >= 0; g--) {
     const k = ["carguero", "explorador", "acorazado"].sort((a, b) => R.ocupadas(S, a) - R.ocupadas(S, b))[0];
     R.crear(S, k, g);
@@ -22,9 +21,8 @@ function jugar(S) {
   }
   // Observatorio: escanea el planeta con mejor informe y se queda con su flota
   const tn = R.tanda(S); if (tn.b && R.mejorExplorador(S)) { const q = tn.b.map(p => R.calidad(S, p)); R.escanear(S, q.indexOf(Math.max(...q))); R.transferir(S); S.esc5 = (S.esc5 || 0) + 1; }
-  // Piezas: monta lo mejor, fusiona lo que sobra y vuelve a montar. Compra cajas con lo que no necesita para obras
-  const reserva = Math.min(...Object.keys(S.ed).map(k => R.costeObra(k, S.ed[k]).esc));
-  if (S.esc > 2 * reserva) R.comprarCajas(S, Math.floor((S.esc - 2 * reserva) / R.PRECIO_CAJA));
+  // Piezas: monta lo mejor, fusiona lo que sobra y vuelve a montar. Gasta los escombros en cajas
+  R.comprarCajas(S, 1e9);
   if (R.enBahia(S, 1).length >= R.HUECOS || R.enBahia(S, 2).length >= R.HUECOS) R.desmontarBahias(S);
   R.abrirCajas(S, S.cajas); R.mejorFlota(S); R.fusionAuto(S, 14, [1, 2, 3, 4, 5], true); R.mejorFlota(S);
   if (online && new Date(0, 0, 1, 0, S.t).getHours() === 6) R.rivales(S).l.forEach((r, i) => { if (R.previstoAtaque(S, r).p > 0.55) R.atacar(S, i); });
@@ -52,11 +50,11 @@ for (let p = 0; p < partidas; p++) {
     if (hd >= 8 && hd <= 23 && (hd - 8) % 3 === 0) { jugar(S); if (!S.mis.length && !S.naves.some(x => x.rep)) quieto++; }
     R.avanzar(S, 60);
     const d = (h - 7) / 24;
-    if (hitos.includes(d)) (tabla[d] = tabla[d] || []).push([S.ed.mando, S.ed.planta, S.ed.taller, S.ed.escudo, S.naves.length, S.naves.filter(x => x.rota).length, S.esc, S.ale, S.pmax]);
+    if (hitos.includes(d)) (tabla[d] = tabla[d] || []).push(["mando", "planta", "taller", "escudo"].map(k => R.rend(S, k)).concat( S.naves.length, S.naves.filter(x => x.rota).length, S.esc, S.ale, S.pmax));
   }
   todas.push(S); if (quieto > dias) atascos++;
 }
-console.log("día | mando planta taller escudo | naves averiadas | escombros aleaciones (medias)");
+console.log("día | rendimiento de mando planta taller escudo | naves averiadas | escombros aleaciones (medias)");
 for (const d of hitos) { const f = tabla[d], m = i => (f.reduce((a, x) => a + x[i], 0) / f.length).toFixed(i > 5 ? 0 : 1); console.log(String(d).padStart(3), "|", [0, 1, 2, 3].map(m).join("  "), "|", m(4), m(5), "|", m(6), m(7), "| poder", m(8), R.LIGAS[R.liga(+m(8))][0]); }
 const md = f => (todas.reduce((a, S) => a + f(S), 0) / partidas).toFixed(0);
 console.log("aleaciones gastadas en reparar:", md(S => S.gRep || 0), "| averías:", md(S => S.nr), "| pagadas al instante:", md(S => S.nYa || 0), "| fusiones:", md(S => S.fus));
