@@ -567,6 +567,10 @@
   function tanda(S) {
     if (!S.mun) S.mun = { b: null, cur: null };
     const m = S.mun;
+    if (m.b && !m.bt) m.bt = S.t + DURA_MUNDO;                                       // partidas anteriores
+    if (m.b && S.t >= m.bt) { m.b = null; m.cad = 1; }
+    if (m.cad) return m;                                                              // caducada: espera a restablecer()
+    const nueva = !m.b;
     if (!m.b && !(m.cur && S.t < m.cur.t1)) {
       // Mejor escáner, mejores planetas. Como mucho uno de 5★ y dos de 4★
       const q = Math.min(1, escaneoObs(S) / EXACTO), w = [40, 30, 18, 9, 3].map((a, i) => a + ([5, 15, 30, 30, 20][i] - a) * q), st = [];
@@ -574,10 +578,13 @@
       const min = q < 0.25 ? 1 : q < 0.75 ? 2 : 3, mx = st.indexOf(Math.max(...st)); st[mx] = Math.max(st[mx], min);
       m.b = st.map(s => ({ d: Math.floor(Math.random() * 5), s, u: [Math.random(), Math.floor(Math.random() * 4)] }));
     }
+    if (nueva && m.b) { m.bt = (m.cur ? m.cur.t1 : S.t) + DURA_MUNDO; if (S.t >= m.bt) { m.b = null; m.cad = 1; } }
     return m;
   }
   const fallo = S => Math.min(1, Math.max(0, EXACTO - escaneoObs(S)) / 100);
   const calidad = (S, p) => p.u[0] < fallo(S) ? [1, 2, 3, 4, 5].filter(x => x !== p.s)[p.u[1]] : p.s;
+  // Como en Fusion Fleet: sin escanear en 12 horas, los planetas se pierden y hay que pedir otros
+  function restablecer(S) { const m = tanda(S); if (!m.cad) return false; const c = m.cur; m.cad = 0; m.cur = null; tanda(S); m.cur = c; return true; }
   function escanear(S, i) {
     const m = tanda(S), p = m.b && m.b[i]; if (!p) return null;
     const w = PESOS_NIVEL.slice(0, 3 * p.s);
@@ -662,6 +669,6 @@
     }
   }
 
-  raiz.Reglas = { FLOTILLA, MAX_NAVES, HUECOS, RIESGO, unidad, explora, velocidad, libresPara, mejores, flotilla, insigniaDe, batalla, flotaRival, riesgoPrevio, costePartes, pendiente, informe, combatir, retirarse, detener, montarCon, principales, nombrePuesto, enBahia, incorporar, desmontarBahias, fusionMarcada, fusionesPosibles, verFusion, tablaPoder, tieneNave: suelta, SECTORES, MUNDOS, CALIDAD, tanda, fallo, calidad, escanear, transferir, bonusMundo, renombrar, NIVEL_MAX, NAVES, MATERIAS, EDIFICIOS, MISIONES, PESOS, nuevo, avanzar, topes, bahia, ocupadas, lista, JUEGO, TOPE_MAT, motores, recuento, materiaDe, escombrosDe, rend, piezaDe, escaneoObs, REPARAR, gastoEscudo, escudoActivo, bonusEscudo, colaTaller, efectos, cuantas, estrellas, grupoFusion, fusionar, fusionarTodo, averiadas, repararYa, repararYaTodas, puedeCrear, maxCrear, crear, abrir, TABLA, PIEZAS, DATO, LIGAS, ATAQUES_DIA, PRECIO_CAJA, completar, valor, datos, cuantasHay, totalPiezas, abrirCajas, comprarCajas, fusionarPiezas, fusionAuto, orden, montables, montar, desmontar, mejorFlota, cambiarPieza, precioDesguace, mejorPieza, potenciador, insignia, poder, liga, rivales, previstoAtaque, ataquesHoy, atacar, puedeEscudo, escudo, desguazar, previsto, lanzar, ataque, fuerza, carga, escaneo, grupo };
+  raiz.Reglas = { FLOTILLA, MAX_NAVES, HUECOS, RIESGO, unidad, explora, velocidad, libresPara, mejores, flotilla, insigniaDe, batalla, flotaRival, riesgoPrevio, costePartes, pendiente, informe, combatir, retirarse, detener, montarCon, principales, nombrePuesto, enBahia, incorporar, desmontarBahias, fusionMarcada, fusionesPosibles, verFusion, tablaPoder, tieneNave: suelta, SECTORES, MUNDOS, CALIDAD, tanda, fallo, calidad, escanear, transferir, bonusMundo, renombrar, NIVEL_MAX, NAVES, MATERIAS, EDIFICIOS, MISIONES, PESOS, nuevo, avanzar, topes, bahia, ocupadas, lista, JUEGO, restablecer, TOPE_MAT, motores, recuento, materiaDe, escombrosDe, rend, piezaDe, escaneoObs, REPARAR, gastoEscudo, escudoActivo, bonusEscudo, colaTaller, efectos, cuantas, estrellas, grupoFusion, fusionar, fusionarTodo, averiadas, repararYa, repararYaTodas, puedeCrear, maxCrear, crear, abrir, TABLA, PIEZAS, DATO, LIGAS, ATAQUES_DIA, PRECIO_CAJA, completar, valor, datos, cuantasHay, totalPiezas, abrirCajas, comprarCajas, fusionarPiezas, fusionAuto, orden, montables, montar, desmontar, mejorFlota, cambiarPieza, precioDesguace, mejorPieza, potenciador, insignia, poder, liga, rivales, previstoAtaque, ataquesHoy, atacar, puedeEscudo, escudo, desguazar, previsto, lanzar, ataque, fuerza, carga, escaneo, grupo };
   if (typeof module !== "undefined") module.exports = raiz.Reglas;
 })(typeof window !== "undefined" ? window : globalThis);

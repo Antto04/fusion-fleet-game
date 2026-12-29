@@ -76,6 +76,8 @@ S = R.nuevo(); S.mis = []; R.tanda(S); ok.equal(S.mun.b.length, 10); S.rd = { ob
 const p0 = S.mun.b[3].s, c0 = R.escanear(S, 3); ok(c0.s === p0 && c0.fl.length === 20 * p0 && c0.fl.every(h => h.every(x => x[0] <= 3 * p0)));
 ok.equal(R.escanear(S, 0), null); n = R.totalPiezas(S); ok.equal(R.transferir(S), 100 * p0); ok.equal(R.totalPiezas(S), n + 100 * p0); ok.equal(R.transferir(S), 0);
 ok.equal(R.bonusMundo(S), 0.05 * p0); R.avanzar(S, 719); ok(R.bonusMundo(S) > 0 && !R.tanda(S).b); R.avanzar(S, 1); ok(R.bonusMundo(S) === 0 && R.tanda(S).b.length === 10);
+ok.equal(S.mun.bt, S.t + 720); ok(!R.restablecer(S)); R.avanzar(S, 720); ok(!R.tanda(S).b && S.mun.cad); ok.equal(R.escanear(S, 0), null); ok(R.restablecer(S)); ok(S.mun.b.length === 10 && S.mun.bt === S.t + 720);
+R.escanear(S, 0); R.avanzar(S, 1440); ok(R.tanda(S).cad); ok(R.restablecer(S) && S.mun.b && S.mun.cur.fl.length && R.transferir(S) > 0);
 for (let j = 0; j < 500; j++) { S.mun = null; const b = R.tanda(S).b.map(p => p.s); ok(b.filter(x => x === 5).length <= 1 && b.filter(x => x === 4).length <= 2 && Math.max(...b) >= 3); }
 // Los nombres se conservan al rehacer la flota y se limpian al escribirlos
 S = R.nuevo(); S.mis = []; S.naves.forEach(h => { delete h.mis; }); ok(R.renombrar(S, S.naves[0].i, "<b>Halcón</b>")); ok.equal(S.naves[0].n, "bHalcón/b"); R.mejorFlota(S); ok(S.naves.some(h => h.n === "bHalcón/b"));

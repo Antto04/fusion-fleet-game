@@ -21,7 +21,7 @@ function jugar(S) {
     if (w) R.desguazar(S, w.i);
   }
   // Observatorio: escanea el planeta con mejor informe y se queda con su flota
-  const tn = R.tanda(S); if (tn.b) { const q = tn.b.map(p => R.calidad(S, p)); R.escanear(S, q.indexOf(Math.max(...q))); R.transferir(S); S.esc5 = (S.esc5 || 0) + 1; }
+  R.restablecer(S); const tn = R.tanda(S); if (tn.b) { const q = tn.b.map(p => R.calidad(S, p)); R.escanear(S, q.indexOf(Math.max(...q))); R.transferir(S); S.esc5 = (S.esc5 || 0) + 1; }
   // Piezas: monta lo mejor, fusiona lo que sobra y vuelve a montar. Gasta los escombros en cajas
   R.comprarCajas(S, 1e9);
   if (R.enBahia(S, 1).length >= R.HUECOS || R.enBahia(S, 2).length >= R.HUECOS) R.desmontarBahias(S);

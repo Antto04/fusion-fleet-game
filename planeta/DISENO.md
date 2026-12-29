@@ -38,7 +38,7 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - Cada tanda trae 10 planetas con una calidad estimada; se escanea uno y los demás se pierden.
 - El escáner es tu electrónica, como en Fusion Fleet, con la regla de las 5 piezas; no hace falta ninguna nave. Decide la fiabilidad del informe (exacto con 120%: nivel 15 y 5★) y la calidad de los planetas.
 - Cada estrella da un 5% más de escombros en misiones durante 12 horas y 20 naves abandonadas, que se desmontan en piezas.
-- La tanda siguiente llega al terminar el bonus. A diferencia de Fusion Fleet, no caduca mientras no se escanee.
+- La tanda siguiente llega al terminar el bonus. Si no se escanea ningún planeta en 12 horas, caducan y hay que pulsar «Restablecer hora de escaneo».
 
 ## Misiones
 
