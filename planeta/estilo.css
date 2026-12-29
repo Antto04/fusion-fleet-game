@@ -106,17 +106,16 @@ ol{margin:4px 0;padding-left:28px}ol li{border:0;padding:2px 0;font-size:14px}
 @media(max-width:600px){h1{font-size:19px}header{flex-wrap:wrap;gap:4px 8px;padding-top:calc(6px + env(safe-area-inset-top))}header .et2{display:none}h2{font-size:26px;margin:12px 0 6px}.caja.compacta{gap:10px;flex-wrap:wrap}.compacta>div:not(.todo){flex:1 1 180px}.compacta button{padding-inline:11px}}
 .volver button{flex:none}.volver h2{line-height:1.05}.ch[aria-pressed=true]:disabled{opacity:1}
 .bahias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.bahias button{padding:6px 2px;font-size:15px;line-height:1.25}.bahias small{display:block;color:inherit;font-weight:500}
-@media(max-width:600px){#vel{max-width:160px}.tipos button{font-size:12px;letter-spacing:-.2px}.tres button{padding-inline:12px;font-size:15px}}
+@media(max-width:600px){.tipos button{font-size:12px;letter-spacing:-.2px}.tres button{padding-inline:12px;font-size:15px}}
 .rends{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-top:8px}.rends b{display:block}.pot p{margin:6px 0}
 .fila.pot:has(dl){align-items:flex-start}.pot dd small{white-space:nowrap}
 h1{display:flex;align-items:center;gap:8px;white-space:nowrap}h1 img{border-radius:9px}
-@media(max-width:600px){h1{font-size:17px}h1 img{width:32px;height:32px}#vel{max-width:128px}}
-@media(max-width:380px){h1 small{display:none}#vel{max-width:120px}}
+@media(max-width:600px){h1{font-size:17px}h1 img{width:32px;height:32px}}
+@media(max-width:380px){h1 small{display:none}}
 h3 small{font-weight:400}.lanza{grid-template-columns:repeat(3,minmax(0,1fr))}
 h1 span{display:block}
 #bot{display:flex;gap:2px}#bot button{width:44px;padding:0;background:none;font-size:21px;line-height:1}
 #recuerda{flex:1 0 100%;min-height:32px;padding:2px 0;background:none;color:var(--mal);font-size:14px;text-align:left}
-#velo{flex:1 0 100%;display:flex;align-items:center;gap:10px}
 [data-lineas] .zona{border-left:4px solid var(--lin)}[data-lineas] .tj{border-left-color:var(--lin)}
 .menu{text-align:left}.menu h2{margin:0 0 6px;font-size:26px;overflow-wrap:anywhere}.menu h3{margin-top:16px}.menu p{margin:4px 0 8px}.menu .pegado{margin-top:12px;justify-content:flex-end}
 .muestras{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.muestras [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.mc{width:44px;height:44px;padding:0;border-radius:50%}.arco{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
@@ -129,6 +128,5 @@ textarea{font:13px/1.4 monospace;width:100%;border:0;border-radius:8px;padding:8
 @media(max-width:600px){#bot button{width:40px}h1{line-height:1.05}h1 span{white-space:normal}}
 @media(max-width:480px){h1 span{width:min-content}h1 small{display:block;font-weight:500}}
 .menu{padding-bottom:0}.menu .pegado{bottom:0;padding:12px 0 18px}
-#velo #vel{max-width:none}
 #alerta{flex:1 0 100%;background:var(--mal);color:#2b1018;font-size:15px}
 .foco{outline:0}

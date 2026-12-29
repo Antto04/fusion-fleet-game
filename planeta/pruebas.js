@@ -10,6 +10,8 @@ S.ola.n = 1e9; R.avanzar(S, 60); ok(Math.abs(S.plasma - 9900) < 1e-6); R.avanzar
 // Carguero: 5 por nivel y por las estrellas; igual en plasma que en aleaciones y en cualquier sector
 ok.equal(R.carga({ l: 1, s: 3 }), 5); ok.equal(R.carga({ l: 15, s: 5 }), 90);
 for (const [sn, c] of [[1, "ale"], [3, "plasma"]]) { S = R.nuevo(); S.naves = con(10, "carguero", 6, 4); const e = R.previsto(S, "transporte", sn, R.mejores(S, "transporte", sn), c); ok.equal(e.gan[c], 330); ok(e.min > 10 && e.min <= 20); }
+// Contenedores: un reparto cada 4 horas, también en las ausencias
+S = R.nuevo(); R.avanzar(S, 239); ok.equal(S.cajas, 100); ok.equal(R.reparto(S), 240); R.avanzar(S, 1); ok.equal(S.cajas, 110); R.avanzar(S, 1440); ok.equal(S.cajas, 170);
 // Ataques: un sorteo cada 5 minutos, 1% más cada vez; uno por hora de media
 { let s = 0; for (let j = 0; j < 20000; j++) { const X = { t: 5, ola: {} }; R.vigilar(X); ok(X.ola.n >= 10 && X.ola.n <= 505); s += X.ola.n - 5; } ok(Math.abs(s / 20000 - 61) < 1.5, s / 20000); }
 // Con escudo no pasa nada, ni en meses

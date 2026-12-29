@@ -8,7 +8,7 @@
   const SEC = [["planeta", "🪐", "Planeta"], ["plan", "🏗️", "Planificación"], ["flota", "🚀", "Flota", [["flota", "Astillero"], ["piezas", "Piezas"], ["taller", "⚙️ Taller"]]], ["planta", "🏭", "Planta", [["planta", "🏭 Naves"], ["lab", "Laboratorio"]]], ["exp", "🧭", "Misiones", [["exp", "Misiones"], ["informes", "Informes"]]], ["obs", "🔭", "Observatorio"], ["ligas", "🏅", "Ligas", [["ligas", "Liga"], ["poder", "Poder"], ["rivales", "Rivales"], ["medallas", "Insignias"]]]];
   const seccion = k => SEC.find(x => x[0] === k || (x[3] || []).some(y => y[0] === k)) || SEC[0];
   let S, V, modo = "libre", ultimo = Date.now();
-  const vista0 = () => ({ tab: "planeta", vel: 60, k: "carguero", nl: 1, carg: "ale", ult: {}, L: null, ver: 0, bah: "caza", pt: 0, cr: [], crl: 0, af: [], fest: [1, 2, 3, 4, 5], fmez: false, mt: ["", "", "", "", ""], simple: false, xo: 0, inv: false });
+  const vista0 = () => ({ tab: "planeta", k: "carguero", nl: 1, carg: "ale", ult: {}, L: null, ver: 0, bah: "caza", pt: 0, cr: [], crl: 0, af: [], fest: [1, 2, 3, 4, 5], fmez: false, mt: ["", "", "", "", ""], simple: false, xo: 0, inv: false });
 
   const guardar = () => { try { localStorage.setItem(CLAVES[modo], JSON.stringify({ S, V, real: Date.now() })); localStorage.setItem("ff-planeta-modo", modo); } catch (e) { /* sin almacenamiento, se juega igual */ } };
   const avisar = t => { const a = $("#aviso"); a.textContent = t; a.classList.add("on"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("on"), 3200); };
@@ -103,7 +103,7 @@ ${fijo(`<div class="ops">${btn("combatir", m.i, "Combatir ⚔️", { p: 1 })}${b
       const w = R.enemigo(S), iw = w && R.informeOla(S);
       return `<div class="escena">${Escena.planeta(S, on)}</div>
 ${w ? `<div class="zona aviso"><h3>🚨 Flota enemiga en camino</h3><p>${w.en.length} naves de nivel ${w.sn} (sector ${R.SECTORES[w.sn - 1]}). Llega en <b data-r="${w.t1}"></b>. ${on ? "El escudo la frenará." : `Defenderán ${uno(iw.n, "nave", "naves")}.`}</p>${w.rv ? `${riesgo(iw)}<details data-d="ola"><summary>Informe de escaneo</summary><p>${iw.k} de ${uno(iw.N, "nave escaneada", "naves escaneadas")}${w.sc[0] ? ` con tu mejor electrónica (N${w.sc[0]} ${w.sc[1]}★, ${F(w.sc[2])}%)` : ""}.</p>${cotejo(iw, w)}</details>` : ""}</div>` : ""}
-<div class="zona"><div class="fila" style="border:0;padding:0"><div><h3>${on ? "Escudo activo" : "Escudo apagado"}</h3><span class="${on ? "bien" : "mal"}">${on ? `Frena cualquier ataque. Queda plasma para <span data-esc>${T(h * 60)}</span>.${S.ola.fr ? " Flotas frenadas: " + F(S.ola.fr) + "." : ""}` : S.t < S.bloq ? `Atacaste a otro jugador. Podrás encenderlo cuando pase el bloqueo. <b data-q="${S.bloq}"></b>` : ""}${on || w ? "" : ` Riesgo de ataque: <b data-riesgo></b>, y sube un 1% cada 5 minutos. Si pierdes, te robarán el ${R.ROBO * 100}% de escombros y aleaciones.`}</span></div>${btn("escudo", "", on ? "Apagar" : nob || "Encender", { no: !on && nob })}${modo === "libre" ? btn("ataque", "", "Probar un ataque") : ""}</div></div>
+<div class="zona"><div class="fila" style="border:0;padding:0"><div><h3>${on ? "Escudo activo" : "Escudo apagado"}</h3><span class="${on ? "bien" : "mal"}">${on ? `Frena cualquier ataque. Queda plasma para <span data-esc>${T(h * 60)}</span>.${S.ola.fr ? " Flotas frenadas: " + F(S.ola.fr) + "." : ""}` : S.t < S.bloq ? `Atacaste a otro jugador. Podrás encenderlo cuando pase el bloqueo. <b data-q="${S.bloq}"></b>` : ""}${on || w ? "" : ` Riesgo de ataque: <b data-riesgo></b>, y sube un 1% cada 5 minutos. Si pierdes, te robarán el ${R.ROBO * 100}% de escombros y aleaciones.`}</span></div>${btn("escudo", "", on ? "Apagar" : nob || "Encender", { no: !on && nob })}</div></div>
 ${tareas.length ? `<h3>Pendiente</h3><div class="ops">${tareas.map(x => btn("ir", x[0], x[1])).join("")}</div>` : ""}
 <h3 style="margin-top:20px">Diario</h3><ul>${S.diario.slice(0, 8).map(d => `<li>${d.x} <small>Hace ${T(S.t - d.t)}</small></li>`).join("") || "<li>Aún no ha pasado nada. Abre tus contenedores de piezas para montar los primeros cazas.</li>"}</ul>
 ${modo === "libre" ? `<div class="ops">${btn("reiniciar", "", "Empezar de cero")}</div>` : ""}`;
@@ -146,7 +146,7 @@ ${R.MATERIAS.map((m, g) => { const no = R.puedeCrear(S, V.k, g), mx = R.maxCrear
         (n ? chips : usadas).push(`<button class="ch${n ? "" : " us"}" data-a="crisol" data-v="${l}-${s}" ${sel ? 'aria-pressed="true"' : ""} ${!n || l >= 15 || sel >= n ? "disabled" : ""}>${imgP(t, l)}N${l} ${est(s)} <b>${F(n + u)}</b>${u ? ` <small>(${u} en uso)</small>` : ""}${sel ? ` <small>(${sel} sel.)</small>` : ""}</button>`);
       }
       const res = listo ? R.estrellas(V.cr.map(s => ({ s }))) : 0, af = new Set(V.af), v = R.verFusion(S, V.af, V.fest, V.fmez), ck = (a, x, on, n) => `<label><input type="checkbox" data-a="${a}" data-v="${x}" ${on ? "checked" : ""} aria-label="${n}"></label>`, N14 = Array.from({ length: 14 }, (_, i) => i + 1);
-      return `<h2>Piezas</h2><div class="zona caja compacta"><img src="img/contenedor-0.webp" alt="" width="84" height="84"><div><h3>${uno(S.cajas, "contenedor", "contenedores")}</h3><small>Próximo reparto en <span data-r="${(Math.floor(S.t / 60) + 1) * 60}"></span> (+${R.insignia(S).n})</small><div class="ops">${btn("abrirp", 1, "Abrir 1", { p: 1, no: !S.cajas })}${btn("abrirp", 10, "Abrir 10", { no: S.cajas < 10 })}${btn("abrirp", 1e9, "Abrir todos", { no: !S.cajas })}</div></div><div class="ops todo">${btn("comprar", 10, "Canjear 1.000 escombros (+10)", { no: puede < 10 })}${btn("comprar", 1e9, puede ? `Canjear todos (+${F(puede)})` : "Canjear todos", { no: !puede })}</div></div>
+      return `<h2>Piezas</h2><div class="zona caja compacta"><img src="img/contenedor-0.webp" alt="" width="84" height="84"><div><h3>${uno(S.cajas, "contenedor", "contenedores")}</h3><small>Próximo reparto en <span data-r="${R.reparto(S)}"></span> (+${R.insignia(S).n})</small><div class="ops">${btn("abrirp", 1, "Abrir 1", { p: 1, no: !S.cajas })}${btn("abrirp", 10, "Abrir 10", { no: S.cajas < 10 })}${btn("abrirp", 1e9, "Abrir todos", { no: !S.cajas })}</div></div><div class="ops todo">${btn("comprar", 10, "Canjear 1.000 escombros (+10)", { no: puede < 10 })}${btn("comprar", 1e9, puede ? `Canjear todos (+${F(puede)})` : "Canjear todos", { no: !puede })}</div></div>
 <details data-d="auto" class="zona"><summary>Fusión automática <small>(${uno(V.af.length, "casilla marcada", "casillas marcadas")})</small></summary>
 <div class="ops marcas">${[1, 2, 3, 4, 5].map(s => `<label><input type="checkbox" data-a="fest" data-v="${s}" ${V.fest.includes(s) ? "checked" : ""}> ${s}★</label>`).join("")}</div><label class="marca"><input type="checkbox" data-a="fmez" data-v="" ${V.fmez ? "checked" : ""}> Aprovechar sobrantes mezclando estrellas</label>
 <p>${v.n ? `Fusiones: <b>${F(v.n)}</b>. Escombros: <b>+${F(v.esc)}</b>.${v.cabe ? "" : ' <b class="mal">No caben todos en el almacén: el resto se pierde.</b>'}` : "No hay fusiones posibles con lo marcado."}</p>${btn("fauto", "", "Fusionar lo marcado", { p: v.n, no: !v.n })}
@@ -158,7 +158,7 @@ ${V.crl ? fijo(`<div class="fpt"><b>Fusión: ${V.cr.length} de ${need} piezas</b
     lab() {
       const g = R.insignia(S), b = R.potenciador(S), pc = x => (x * 100).toFixed(1).replace(".0", "").replace(".", ",");
       return `<h2>Laboratorio</h2><p class="mu">Usa siempre tus mejores piezas, sueltas o montadas, sin gastarlas.</p>
-<div class="zona"><h3>Proyecto Insignia: ${g.n} contenedores cada hora</h3><p>${g.l ? `Activo con cinco piezas de nivel ${g.l} y ${g.s}★.` : "Es el reparto base. Consigue una pieza de cada tipo, todas con el mismo nivel y estrellas, para aumentarlo."} El máximo es 96, con nivel 15 y 5★.</p></div>
+<div class="zona"><h3>Proyecto Insignia: ${g.n} contenedores cada 4 horas</h3><p>${g.l ? `Activo con cinco piezas de nivel ${g.l} y ${g.s}★.` : "Es el reparto base. Consigue una pieza de cada tipo, todas con el mismo nivel y estrellas, para aumentarlo."} El máximo es 96, con nivel 15 y 5★.</p></div>
 <div class="zona"><h3>Potenciador de flota</h3><p>Tu mejor pieza de cada tipo da un bonus a toda la flota.</p>${R.PIEZAS.map((n, t) => { const [l, s] = R.mejorPieza(S, t); return `<div class="fila pot">${l ? imgP(t, l) : ""}<div><b>${n}</b><br><small>${l ? `Nivel ${l}, ${s}★` : "Sin piezas"}</small></div><div class="bono">+${pc(b[t])}%<small>${R.DATO[t].toLowerCase()}</small></div></div>`; }).join("")}</div>`;
     },
     obs() {
@@ -231,9 +231,12 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
   }
   // Aviso de ataque, visible en todas las pantallas
   function alerta() { const w = R.enemigo(S), e = $("#alerta"); e.hidden = !w || V.tab === "planeta"; if (w) e.innerHTML = `🚨 Ataque de nivel ${w.sn} en <span data-r="${w.t1}"></span>`; }
+  let espera = 0; const raton = matchMedia("(hover:hover) and (pointer:fine)");
   function pintar() {
-    const f = document.activeElement, foco = f && f.id && f.tagName === "SELECT" ? "#" + f.id : f && f.dataset && f.dataset.a ? `[data-a="${f.dataset.a}"][data-v="${f.dataset.v}"]` : "", ab = [...document.querySelectorAll("main details[open]")].map(d => d.dataset.d || "x");
-    $("#rec").hidden = $("#velo").hidden = V.tab !== "planeta"; menu.recordar(); alerta(); recursos(); const sec = seccion(V.tab);
+    espera = 0;
+    const f = document.activeElement, foco = f && f.id && f.tagName === "SELECT" ? (raton.matches ? "#" + f.id : "") :   // en un móvil, devolver el foco volvería a abrir el menú
+       f && f.dataset && f.dataset.a ? `[data-a="${f.dataset.a}"][data-v="${f.dataset.v}"]` : "", ab = [...document.querySelectorAll("main details[open]")].map(d => d.dataset.d || "x");
+    $("#rec").hidden = V.tab !== "planeta"; menu.recordar(); alerta(); recursos(); const sec = seccion(V.tab);
     $("#main").innerHTML = (sec[3] ? `<div class="sub">${sec[3].map(([k, n]) => btn("ir", k, n, { on: V.tab === k })).join("")}</div>` : "") + P[V.tab]();
     $("#modo").textContent = modo === "online" ? "Online" : "Libre";
     document.querySelectorAll("main details").forEach(d => { if (ab.includes(d.dataset.d || "x") && !(V.tab === "informes")) d.open = true; });
@@ -254,7 +257,6 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
     edificio(k) { A.ir({ mando: "exp", escudo: "plan", planta: "planta", astillero: "flota", taller: "taller", observatorio: "obs" }[k]); return 1; },
     veralerta() { return A.ir("planeta"); },
     escudo() { R.escudo(S, !S.escudoOn); },
-    ataque() { const w = R.enemigo(S) || R.oleada(S); avisar(w ? `Vienen ${w.en.length} naves de nivel ${w.sn}.` : "El escudo ha frenado una flota enemiga."); },
     tipo(k) { V.k = k; }, crear(v) { const [g, n] = v.split("-").map(Number), c = R.crear(S, V.k, g, n); if (c) avisar(c === 1 ? "Contenedor listo para abrir." : `${c} contenedores listos para abrir.`); },
     abrir() {
       const hs = S.cont.slice().map(c => R.abrir(S, c.i)).filter(Boolean).sort((a, b) => b.l - a.l || b.s - a.s); if (!hs.length) return;
@@ -289,7 +291,7 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
     atacar(i) { const r = R.atacar(S, +i); if (r) avisar(`${r.gana ? "Victoria" : "Derrota"}. Puntos: ${r.pts < 0 ? "" : "+"}${F(r.pts)}. ${r.esc ? `Botín: ${F(r.esc)} escombros y ${F(r.ale)} aleaciones. ` : ""}Naves averiadas: ${r.av}. Escudo bloqueado 4 h.`); },
     modo() { dialogo(modo === "online" ? `<h2 style="margin-top:0">¿Volver al modo libre?</h2><p>Tu temporada sigue en marcha y podrás retomarla.</p><div class="ops" style="justify-content:center">${btn("cambiar", "libre", "Volver", { p: 1 })}${btn("cerrar", "", "Cancelar")}</div>` : `${imgL(1, 120)}<h2>Modo online</h2><p>Es una partida aparte de 30 días de juego. Empiezas de cero y tu partida libre no se toca. Por ahora los rivales son simulados.</p><div class="ops" style="justify-content:center">${btn("cambiar", "online", "Entrar", { p: 1 })}${btn("cerrar", "", "Cancelar")}</div>`); },
     cambiar(m) { guardar(); $("#dlg").close(); cargar(m); },
-    temporada() { const m = medallas(); m.unshift({ P: S.pmax, pts: S.puntos, f: Date.now() }); try { localStorage.setItem("ff-planeta-medallas", JSON.stringify(m)); } catch (e) { /* sin almacenamiento */ } S = R.nuevo(true); V = { ...vista0(), vel: V.vel, tab: "medallas" }; $("#dlg").close(); },
+    temporada() { const m = medallas(); m.unshift({ P: S.pmax, pts: S.puntos, f: Date.now() }); try { localStorage.setItem("ff-planeta-medallas", JSON.stringify(m)); } catch (e) { /* sin almacenamiento */ } S = R.nuevo(true); V = { ...vista0(), tab: "medallas" }; $("#dlg").close(); },
     simple() { V.simple = !V.simple; V.xo = 0; },
     renombrar(i) { const h = S.naves.find(x => x.i === +i); if (h) dialogo(`<h2 style="margin-top:0">Renombrar nave</h2><input id="nombre" maxlength="24" value="${h.n}" aria-label="Nombre de la nave"><div class="ops" style="justify-content:center">${btn("nombrar", h.i, "Guardar", { p: 1 })}${btn("cerrar", "", "Cancelar")}</div>`); },
     nombrar(i) { if (R.renombrar(S, +i, $("#nombre").value)) $("#dlg").close(); },
@@ -313,23 +315,25 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
     retirarse(i) { if (R.retirarse(S, +i)) avisar("Tu flota regresa sin combatir."); V.ver = 0; pintar(); scrollTo(0, 0); return 1; },
     detener(i) { R.detener(S, +i); }, visto(i) { S.an.splice(+i, 1); },
     reiniciar() { dialogo(`<h2 style="margin-top:0">¿Empezar de cero?</h2><p>Se borrará el progreso de este prototipo. Tu partida de Fusion Fleet no se toca.</p><div class="ops" style="justify-content:center">${btn("borrar", "", "Borrar y empezar")}${btn("cerrar", "", "Seguir jugando", { p: 1 })}</div>`); },
-    borrar() { S = R.nuevo(modo === "online"); V = { ...vista0(), vel: V.vel }; $("#dlg").close(); }
+    borrar() { S = R.nuevo(modo === "online"); V = vista0(); $("#dlg").close(); }
   };
   // Botones de la cabecera (menu.js)
   const menu = Menu({
     S: () => S, V: () => V, modo: () => modo, btn, F, imgL, dialogo, avisar, guardar, medallas,
     pantalla: () => V.tab === "exp" && V.ver ? "informe" : V.tab === "exp" && V.L ? "preparar" : V.tab,
-    reemplazar(s, t) { S = s; V = { ...vista0(), vel: V.vel, ult: V.ult, lx: V.lx, l0: V.l0 }; R.avanzar(S, Math.max(0, Date.now() - t) / 60000); ultimo = Date.now(); pintar(); guardar(); scrollTo(0, 0); }
+    reemplazar(s, t) { S = s; V = { ...vista0(), ult: V.ult, lx: V.lx, l0: V.l0 }; R.avanzar(S, Math.max(0, Date.now() - t) / 60000); ultimo = Date.now(); pintar(); guardar(); scrollTo(0, 0); }
   });
   Object.assign(A, menu.acciones);
   const actuar = e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; if (!A[b.dataset.a](b.dataset.v)) pintar(); guardar(); };
 
   function latido() {
     const n = Date.now(), dt = (n - ultimo) / 1000; ultimo = n;
-    // Con la app abierta el reloj va acelerado; las ausencias cuentan como tiempo real
     if (dt < 5) S.vis = S.t;
-    const c = R.avanzar(S, dt < 5 ? dt * V.vel / 60 : dt / 60);
-    if (c) { pintar(); guardar(); } else { recursos(); relojes(); finTemporada(); }
+    const c = R.avanzar(S, dt / 60);
+    if (c) { espera = espera || n; guardar(); }
+    // Con un menú de selección abierto no se redibuja (se cerraría), salvo que lleve un minuto esperando
+    const f = document.activeElement, elige = f && f.tagName === "SELECT" && f.closest("main");
+    if (espera && (!elige || n - espera > 60000)) pintar(); else { recursos(); relojes(); finTemporada(); }
   }
   function cargar(m, d) {
     let g = d && d.S ? d : null; modo = m;
@@ -337,7 +341,7 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
     S = g && g.S && g.S.v === 1 ? R.completar(g.S) : R.nuevo(m === "online"); V = { ...vista0(), ...(g && g.V) };
     if (!P[V.tab]) V.tab = "planeta"; if (!V.ult) V.ult = {}; if (V.L && !R.MISIONES[V.L.k]) V.L = null; if (V.bah === undefined) V.bah = "caza";
     if (g && g.real) R.avanzar(S, Math.max(0, Date.now() - g.real) / 60000);
-    ultimo = Date.now(); $("#vel").value = V.vel; menu.aplicar(); pintar(); guardar(); scrollTo(0, 0);
+    ultimo = Date.now(); menu.aplicar(); pintar(); guardar(); scrollTo(0, 0);
   }
   function empezar(d) {
     let m = d && d.modo; if (!m) try { m = localStorage.getItem("ff-planeta-modo"); } catch (e) { /* sin almacenamiento */ }
@@ -348,8 +352,13 @@ ${S.mis.slice().sort((a, b) => R.pendiente(S, b) - R.pendiente(S, a)).map(x => {
     document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("g[data-a]")) { e.preventDefault(); actuar(e); } });
     $("#dlg").addEventListener("click", e => { if (e.target === e.currentTarget && e.target.className === "menu") e.target.close(); });
     $("#dlg").addEventListener("cancel", e => { if (S.online && S.t >= S.fin) e.preventDefault(); });
-    $("#vel").addEventListener("change", e => { V.vel = +e.target.value; guardar(); });
     setInterval(latido, 1000); setInterval(guardar, 10000);
+  }
+  // Instalable y sin conexión cuando se juega desde su propia web
+  if (!window.claude && location.protocol === "https:" && "serviceWorker" in navigator) {
+    const antes = navigator.serviceWorker.controller, t0 = Date.now();
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (!antes) return; if (Date.now() - t0 < 10000) { guardar(); location.reload(); } else avisar("Hay una versión nueva. Se abrirá la próxima vez que entres."); });
   }
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ S, V, modo, real: Date.now() }));

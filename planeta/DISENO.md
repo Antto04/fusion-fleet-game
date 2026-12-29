@@ -29,9 +29,9 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 ## Traído de Fusion Fleet
 
 - Piezas: cinco tipos, 15 niveles, 5 estrellas, con las mismas tablas y pesos.
-- Contenedores de piezas: 100 al empezar y 10 cada hora; también por 100 escombros.
+- Contenedores de piezas: 100 al empezar y 10 cada 4 horas; también por 100 escombros.
 - Fusión manual y automática, con sus escombros.
-- Laboratorio: Proyecto Insignia (hasta 96 contenedores por hora) y Potenciador de flota. Aquí eligen solos tus mejores piezas, porque no se gastan.
+- Laboratorio: Proyecto Insignia (hasta 96 contenedores cada 4 horas) y Potenciador de flota. Aquí eligen solos tus mejores piezas, porque no se gastan.
 - Ligas: mismos nombres, umbrales, imágenes y cálculo de poder (100 mejores cazas con potenciador).
 - Tarjetas de nave, con una vista simplificada opcional, y selección directa de sector.
 - Imágenes de piezas, cazas, contenedor, sectores, mundos y ligas.
@@ -116,12 +116,12 @@ Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%
 
 | Día | Poder sin automatizar | Liga | Poder automatizando | Liga |
 |---|---|---|---|---|
-| 1 | 238.349 | Novatos de hierro | 255.070 | Novatos de hierro |
-| 3 | 1.039.436 | Pilotos de bronce | 1.785.180 | Pilotos de bronce |
-| 7 | 2.728.298 | Pilotos de plata | 4.403.484 | Comandantes de platino |
-| 14 | 4.010.143 | Comandantes de platino | 6.301.745 | Piratas espaciales |
-| 21 | 4.681.915 | Comandantes de platino | | |
-| 30 | 5.298.003 | Comandantes de diamante | | |
+| 1 | 112.181 | Novatos de hierro | 184.316 | Novatos de hierro |
+| 3 | 603.252 | Novatos de hierro | 1.318.295 | Pilotos de bronce |
+| 7 | 1.785.257 | Pilotos de bronce | 3.664.496 | Pilotos de oro |
+| 14 | 3.173.889 | Pilotos de oro | 5.611.321 | Comandantes de diamante |
+| 21 | 3.912.091 | Pilotos de oro | | |
+| 30 | 4.464.465 | Comandantes de platino | | |
 
 Con tan pocas partidas, las cifras son orientativas.
 
@@ -130,7 +130,6 @@ Es una estimación con decisiones sencillas: hay que contrastarla con partidas r
 ## Falta
 
 - Servidor: jugadores reales, ranking y cuenta en la nube. Los rivales actuales son simulados.
-- Reloj acelerado: se quitará al publicar.
 
 ## Por decidir
 
