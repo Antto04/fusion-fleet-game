@@ -112,3 +112,4 @@ ol{margin:4px 0;padding-left:28px}ol li{border:0;padding:2px 0;font-size:14px}
 h1{display:flex;align-items:center;gap:8px;white-space:nowrap}h1 img{border-radius:9px}
 @media(max-width:600px){h1{font-size:17px}h1 img{width:32px;height:32px}#vel{max-width:128px}}
 @media(max-width:380px){h1 small{display:none}#vel{max-width:120px}}
+h3 small{font-weight:400}.lanza{grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -1,4 +1,4 @@
-/* Dibujos SVG: el planeta y las naves. Cada edificio crece con rendimiento 3, 6 y 10; el astillero, con el tamaño de la flota. */
+/* Dibujos SVG: el planeta y las naves. Cada edificio crece con piezas de nivel 3, 6 y 10; el astillero y el puesto de mando, con el tamaño de la flota. */
 (function () {
   const fase = l => l >= 10 ? 3 : l >= 6 ? 2 : l >= 3 ? 1 : 0;
   const caja = (x, y, w, h, c = "#fbd9bd") => `<path d="M${x} ${y}h${w}v${h}h-${w}z" fill="${c}"/><path d="M${x + w * .62} ${y}h${w * .38}v${h}h-${w * .38}z" fill="#9d4a52" opacity=".45"/>`;
@@ -13,12 +13,12 @@
     escudo: (l, on) => { const f = fase(l), r = 24 + f * 4; return sombra(0, 0, 50) + `<path d="M-38 0l14 -40h48l14 40z" fill="#fbd9bd"/><path d="M6 0v-40h18l14 40z" fill="#9d4a52" opacity=".45"/><circle cy="${-48 - r}" r="${r}" fill="${on ? "#74e3d0" : "#87606d"}"/><path d="M${-r * .5} ${-48 - r * 1.3}q${r * .3} ${-r * .5} ${r * .8} ${-r * .3}" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/><path d="M${-r - 7} ${-48 - r}a${r + 7} ${r + 7} 0 0 0 ${2 * r + 14} 0" stroke="#fff1e8" stroke-width="6" fill="none"/>`; }
   };
   const POS = { escudo: [92, 392], mando: [320, 372], planta: [540, 402], astillero: [118, 526], taller: [530, 526], observatorio: [326, 536] };
-  const CORTO = { mando: "Mando", astillero: "Astillero", planta: "Planta", taller: "Taller", escudo: "Escudo", observatorio: "Observatorio" };
+  const CORTO = { mando: "Mando", astillero: "Astillero", planta: "Planta", taller: "Taller", escudo: "Escudo", observatorio: "Observ." };
 
   function planeta(S, on) {
     const b = k => {
-      const [x, y] = POS[k], ast = k === "astillero" || k === "observatorio", nv = ast ? [1, 3, 6, 10][Math.min(3, Math.floor(S.naves.length / 40))] : Reglas.rend(S, k), t = ast ? CORTO[k] : `${CORTO[k]} N${Reglas.piezaDe(S, k)[0]}`, w = t.length * 12.5 + 22;
-      return `<g role="button" tabindex="0" data-a="edificio" data-v="${k}" aria-label="${ast ? CORTO[k] : `${Reglas.EDIFICIOS[k].n}, ${Reglas.PIEZAS[Reglas.EDIFICIOS[k].t].toLowerCase()} de nivel ${Reglas.piezaDe(S, k)[0]}`}" transform="translate(${x} ${y})"><rect x="-90" y="-120" width="180" height="160" fill="transparent"/>${E[k](nv, on)}<rect class="et" x="${-w / 2}" y="8" width="${w}" height="32" rx="8"/><text y="32">${t}</text></g>`;
+      const [x, y] = POS[k], ast = !Reglas.EDIFICIOS[k], nv = ast ? [1, 3, 6, 10][Math.min(3, Math.floor(S.naves.length / 40))] : Reglas.piezaDe(S, k)[0], t = ast ? CORTO[k] : `${CORTO[k]}${nv ? " N" + nv : ""}`, w = t.length * 12.5 + 22;
+      return `<g role="button" tabindex="0" data-a="edificio" data-v="${k}" aria-label="${ast ? { mando: "Puesto de mando", astillero: "Astillero" }[k] : `${Reglas.EDIFICIOS[k].n}, ${Reglas.PIEZAS[Reglas.EDIFICIOS[k].t].toLowerCase()} de nivel ${Reglas.piezaDe(S, k)[0]}`}" transform="translate(${x} ${y})"><rect x="-90" y="-120" width="180" height="160" fill="transparent"/>${E[k](nv, on)}<rect class="et" x="${-w / 2}" y="8" width="${w}" height="32" rx="8"/><text y="32">${t}</text></g>`;
     };
     return `<svg viewBox="0 0 640 590" aria-label="Tu planeta">
 <defs><linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#713558"/><stop offset="1" stop-color="#ffb48a"/></linearGradient><linearGradient id="gig" x2="1" y2="1"><stop stop-color="#ffe3c4"/><stop offset="1" stop-color="#e8776d"/></linearGradient></defs>

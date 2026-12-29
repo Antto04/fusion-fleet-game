@@ -7,11 +7,16 @@ for (let n = 0; n < 2000; n++) {
   S = R.nuevo(); let r = R.ataque(S); ok(r.on && S.esc === 600 && S.ale === 60);
   S = R.nuevo(); S.escudoOn = false; r = R.ataque(S); ok.equal(S.esc, r.gana ? 600 : 420);
 }
-// Escudo: 5% de base y 1% por nivel de la mejor electrónica, con el efecto de sus estrellas
-const elec = (...ps) => { const S = R.nuevo(); S.naves = []; S.mis = []; ps.forEach(([l, s]) => { S.piezas[4 * 75 + (l - 1) * 5 + s - 1]++; }); return +(R.bonusEscudo(S) * 100).toFixed(2); };
-ok.equal(elec(), 5); ok.equal(elec([1, 3]), 6); ok.equal(elec([15, 3]), 20); ok.equal(elec([15, 1]), 12.5); ok.equal(elec([15, 2]), 16.25); ok.equal(elec([15, 4]), 21.5); ok.equal(elec([15, 5]), 23);
-ok.equal(elec([10, 1], [6, 3]), 11);                                             // manda el rendimiento, no el nivel
-S = R.nuevo(); S.naves[0].p[4] = [9, 3]; ok.equal(Math.round(R.bonusEscudo(S) * 100), 14); ok.deepEqual(R.piezaDe(S, "escudo"), [9, 3, 9]);   // también cuenta si está montada
+// Edificios: manda la quinta mejor pieza, suelta o montada, con el efecto de sus estrellas
+const con5 = (t, ...ps) => { const S = R.nuevo(); S.naves = []; S.mis = []; ps.forEach(([l, s, n]) => { S.piezas[t * 75 + (l - 1) * 5 + s - 1] += n; }); return S; };
+const def = (...ps) => +(R.bonusEscudo(con5(3, ...ps)) * 100).toFixed(2);
+ok.equal(def(), 5); ok.equal(def([15, 5, 4]), 5); ok.equal(def([1, 3, 5]), 6); ok.equal(def([15, 3, 5]), 20); ok.equal(def([15, 1, 5]), 12.5); ok.equal(def([15, 2, 5]), 16.25); ok.equal(def([15, 4, 5]), 21.5); ok.equal(def([15, 5, 5]), 23);
+ok.equal(def([15, 5, 4], [6, 3, 1]), 11); ok.equal(def([10, 1, 5], [6, 3, 5]), 11); ok.deepEqual(R.piezaDe(con5(3, [15, 5, 4], [6, 3, 1]), "escudo"), [6, 3, 6, 4]);
+S = con5(3, [9, 3, 4]); S.naves = [{ i: 1, k: "caza", l: 1, s: 3, p: [[1, 3], [1, 3], [1, 3], [9, 3], [1, 3]] }]; ok.equal(Math.round(R.bonusEscudo(S) * 100), 14);
+// Observatorio: escaneo de Fusion Fleet con electrónica. Exacto con 120%
+ok.equal(R.escaneoObs(con5(4, [15, 5, 5])), 120); ok.equal(R.fallo(con5(4, [15, 5, 5])), 0); ok.equal(R.escaneoObs(con5(4, [1, 3, 5])), 52); ok.equal(R.fallo(con5(4, [15, 5, 4])), 1);
+// Planta: 5 motores de cada grupo de niveles, sin contar estrellas
+S = con5(1, [5, 5, 5], [6, 1, 4]); S.mat = [1e4, 1e4, 1e4]; ok.equal(R.puedeCrear(S, "acorazado", 0), ""); ok(R.puedeCrear(S, "acorazado", 1)); S.piezas[75 + 14 * 5]++; ok.equal(R.puedeCrear(S, "acorazado", 1), ""); ok(R.puedeCrear(S, "acorazado", 2));
 // Fusión: 2, 3 o 4 naves según el nivel; nunca por encima de 15, ni cazas, ni averiadas
 for (let l = 1; l <= 14; l++) {
   const n = l <= 5 ? 2 : l <= 10 ? 3 : 4;
@@ -22,12 +27,13 @@ S.naves = con(8, "carguero", 15, 3); ok.equal(R.fusionar(S, "carguero", 15), nul
 S.naves = con(2, "carguero", 1, 3); S.naves[0].rota = 1; ok.equal(R.fusionar(S, "carguero", 1), null);
 // Taller: de una en una y sin pulsar nada. 1, 2 o 3 minutos según el nivel
 for (const [l, m] of [[1, 1], [5, 1], [6, 2], [10, 2], [11, 3], [15, 3]]) {
-  S = R.nuevo(); S.mis = []; S.naves = con(4, "acorazado", l, 3); S.naves.forEach(h => { h.rota = 1; });
+  S = R.nuevo(); S.rd = { taller: 0 }; S.mis = []; S.naves = con(4, "acorazado", l, 3); S.naves.forEach(h => { h.rota = 1; });
   R.avanzar(S, m - 0.01); ok.equal(R.averiadas(S).length, 4); ok.equal(S.naves.filter(h => h.rep).length, 1);
   R.avanzar(S, 0.02); ok.equal(R.averiadas(S).length, 3); ok(Math.abs(R.colaTaller(S)[2].t - 4 * m) < 1e-6); R.avanzar(S, 3 * m); ok.equal(R.averiadas(S).length, 0);
 }
+S.rd = { taller: 18 }; S.naves.forEach(h => { h.rota = 1; }); R.avanzar(S, 0); ok(Math.abs(R.colaTaller(S)[3].t - S.t - 4 * 3 * 0.64) < 1e-6);
 // Una ausencia larga vacía toda la cola: 400 naves de nivel 5 son 400 minutos
-S = R.nuevo(); S.mis = []; S.naves = con(400, "carguero", 5, 3); S.naves.forEach(h => { h.rota = 1; }); R.avanzar(S, 399.5); ok.equal(R.averiadas(S).length, 1); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
+S = R.nuevo(); S.rd = { taller: 0 }; S.mis = []; S.naves = con(400, "carguero", 5, 3); S.naves.forEach(h => { h.rota = 1; }); R.avanzar(S, 399.5); ok.equal(R.averiadas(S).length, 1); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
 // Al instante: 1.000 aleaciones por nave; si no alcanza, las más fuertes primero
 S.naves = con(5, "carguero", 5, 3); S.naves[4].l = 9; S.naves.forEach(h => { h.rota = 1; }); S.ale = 2999; ok.equal(R.repararYaTodas(S), 2); ok(S.ale === 999 && !S.naves[4].rota && R.averiadas(S).length === 3);
 ok(!R.repararYa(S, S.naves[1].i)); S.ale = 4500; ok.equal(R.repararYaTodas(S), 3); ok.equal(S.ale, 1500);
@@ -35,9 +41,8 @@ ok.equal(R.topes(S).ale, 100000);
 // Partida antigua con todas en reparación a la vez: pasa a la cola
 S.naves.forEach(h => { h.rota = 1; h.rep = { t0: S.t, t1: S.t + 40 }; }); R.completar(S); R.avanzar(S, 1); ok.equal(S.naves.filter(h => h.rep).length, 1);
 // Contenedores al momento, hasta llenar la bahía o agotar la materia
-S = R.nuevo(); S.rd = { planta: 0 }; S.mat[0] = 350; ok.equal(R.crear(S, "acorazado", 0, 10), 3); ok.equal(S.mat[0], 50); ok(S.cont.every(c => R.abrir(S, c.i))); ok.equal(R.ocupadas(S, "acorazado"), 3);
+S = R.nuevo(); S.rd = { planta: 1 }; S.mat[0] = 350; ok.equal(R.crear(S, "acorazado", 0, 10), 3); ok.equal(S.mat[0], 50); ok(S.cont.every(c => R.abrir(S, c.i))); ok.equal(R.ocupadas(S, "acorazado"), 3);
 S.mat[0] = 1e6; ok.equal(R.crear(S, "acorazado", 0, 100), 97); ok.equal(R.crear(S, "acorazado", 0), 0);
-S.rd = { planta: 15 }; ok.equal(R.costeCont(S, 2), 840);
 // Tiempos de Fusion Fleet: 5 minutos de ida como máximo, 10 de acción y la vuelta
 // Bahías de 100 desde el principio
 for (const k in R.NAVES) ok.equal(R.bahia(R.nuevo(), k), 100);
@@ -64,11 +69,10 @@ S.naves.forEach(h => { delete h.rota; }); R.avanzar(S, 60); S.naves.forEach(h =>
 // La temporada se detiene a los 30 días
 S = R.nuevo(true); R.avanzar(S, 60 * 24 * 40); ok.equal(S.t, S.fin);
 // Partida antigua con niveles de edificios: se retiran y se devuelven las obras
-S = R.nuevo(); S.ed = { mando: 2, planta: 1, taller: 1, escudo: 1, astillero: 1 }; S.obras = [{ k: "astillero", t0: 0, t1: 7 }, { k: "mando", t0: 0, t1: 9 }]; R.completar(S); R.avanzar(S, 10);
+S = R.nuevo(); S.pl4 = 1; S.ed = { mando: 2, planta: 1, taller: 1, escudo: 1, astillero: 1 }; S.obras = [{ k: "astillero", t0: 0, t1: 7 }, { k: "mando", t0: 0, t1: 9 }]; R.completar(S); R.avanzar(S, 10);
 ok(!S.ed && !S.obras && S.esc === 600 + 130 + 272 && S.ale === 60 + 20 + 43);
 // Observatorio: un planeta por tanda, 20 naves por estrella, bonus de 12 horas y siguiente tanda al acabar
-S = R.nuevo(); S.mis = []; R.tanda(S); ok.equal(S.mun.b.length, 10); ok.equal(R.escanear(S, 0), null);
-S.naves.push({ i: 5000, k: "explorador", l: 15, s: 5 }); ok.equal(R.fallo(S), 0); ok(S.mun.b.every(p => R.calidad(S, p) === p.s));
+S = R.nuevo(); S.mis = []; R.tanda(S); ok.equal(S.mun.b.length, 10); S.rd = { observatorio: 120 }; ok.equal(R.fallo(S), 0); ok(S.mun.b.every(p => R.calidad(S, p) === p.s));
 const p0 = S.mun.b[3].s, c0 = R.escanear(S, 3); ok(c0.s === p0 && c0.fl.length === 20 * p0 && c0.fl.every(h => h.every(x => x[0] <= 3 * p0)));
 ok.equal(R.escanear(S, 0), null); n = R.totalPiezas(S); ok.equal(R.transferir(S), 100 * p0); ok.equal(R.totalPiezas(S), n + 100 * p0); ok.equal(R.transferir(S), 0);
 ok.equal(R.bonusMundo(S), 0.05 * p0); R.avanzar(S, 719); ok(R.bonusMundo(S) > 0 && !R.tanda(S).b); R.avanzar(S, 1); ok(R.bonusMundo(S) === 0 && R.tanda(S).b.length === 10);
@@ -85,17 +89,26 @@ ok.equal(R.mejores(S, "combate", 6).length, 0);                                 
 S = flota(20, 5, 1); { const p = R.previsto(S, "combate", 5, R.mejores(S, "combate", 1)), v = R.previsto(S, "combate", 1, R.mejores(S, "combate", 1)); ok(p.av && p.min <= 20); ok(Math.abs(v.min - (10 + 10 * 100 / v.vp)) < 1e-9); }
 S = flota(9); ok.equal(R.lanzar(S, "combate", 1, R.mejores(S, "combate", 1)), null); ok.equal(R.lanzar(S, "exploracion", 1, R.mejores(S, "exploracion", 1)), null);
 // El informe espera: las naves no vuelven hasta decidir. Combatir y retirarse terminan siempre
-for (let j = 0; j < 60; j++) for (const k of ["combate", "exploracion", "asedio", "hallazgo", "transporte"]) {
-  S = flota(100, 8); S.pi = 1000; S.plasma = 0; S.naves.push({ i: 1, k: "carguero", l: 8, s: 3, n: "x" }, { i: 2, k: "acorazado", l: 8, s: 3, n: "y" });
-  const e0 = total(S), pi = S.pi, m = R.lanzar(S, k, 3, R.mejores(S, k, 3)); ok(m, k); ok(m.enc || k === "exploracion" || k === "transporte");
-  R.avanzar(S, m.t1 - S.t); ok.equal(R.pendiente(S, m), !!m.enc);
+for (let j = 0; j < 60; j++) for (const k of Object.keys(R.MISIONES)) {
+  S = flota(100, 8); S.pi = 1000; S.plasma = 0; S.escudoOn = false; S.naves.push(...["carguero", "explorador", "acorazado"].flatMap((k, a) => con(12, k, 8, 3).map((h, b) => ({ ...h, i: 100 + a * 20 + b, n: k + b }))));
+  const e0 = total(S), n0 = S.naves.length, M = R.MISIONES[k], pi = S.pi, m0 = S.mat.slice(), esc0 = S.esc, m = R.lanzar(S, k, 3, R.mejores(S, k, 3)); ok(m, k); ok(S.naves.filter(h => h.mis).every(h => h.k === M.nave));
+  ok(m.enc ? !["transporte", "investigacion"].includes(k) : M.larga || k === "exploracion");
+  const ida = m.t1 - m.t0; if (M.larga) ok.equal(ida, 5); if (k === "asedio") ok(m.en.length >= 6 && m.en.length <= 11);
+  if (m.enc && k !== "asedio") ok(m.en.length >= 15 && m.en.length <= 25 && m.en.every(e => e[3] >= (k === "hallazgo" ? 3 : 2) && e[3] <= 4));
+  R.avanzar(S, ida + 1e-9); ok.equal(R.pendiente(S, m), !!m.enc);
   if (m.enc) { R.avanzar(S, 5000); ok.equal(S.mis.length, 1); const v = R.informe(S, m); ok(v.N === m.en.length); if (j % 2) ok(R.retirarse(S, m.i)); else ok(R.combatir(S, m.i)); ok(!R.combatir(S, m.i)); }
-  R.avanzar(S, 2000); ok.equal(S.mis.length, 0); ok(S.naves.every(h => !h.mis)); const x = S.inf[0]; ok.equal(x.k, k);
-  ok.equal(S.naves.filter(h => h.rota).length, x.av);
+  else ok(Math.abs(m.t2 - m.t0 - (M.larga ? 60 : 10 + 2 * ida)) < 1e-6);
+  const ev = m.ev || 0; R.avanzar(S, 60); ok.equal(S.mis.length, 0); ok(S.naves.every(h => !h.mis)); const x = S.inf[0]; ok.equal(x.k, k);
   ok.equal(total(S), e0 + x.pz.length + 5 * (x.res + (x.el ? 1 : 0)));              // solo entran piezas halladas, rescates y élite
+  ok.equal(S.esc - esc0, R.escombrosDe(k, 3, ev) + (k === "investigacion" ? x.b.esc || 0 : 0));
+  const dm = S.mat[0] - m0[0]; if (!M.larga && x.win) ok(dm >= 20 && dm <= 40); else ok.equal(dm, 0);
+  if (k === "transporte") ok(x.b.ale > 0); if (k === "investigacion") ok(x.pz.length >= 12 && S.naves.length === n0 + x.res + x.nv.length);
   if (k === "hallazgo") { ok.equal(S.pi, x.dec === "r" ? pi : pi - 30); if (x.el) ok(R.enBahia(S, 2).length === 1 && R.enBahia(S, 2)[0].l === 3); }
   if (x.dec === "r") ok(!Object.keys(x.b).length && !x.res);
 }
+// Cada misión admite solo su tipo de nave, y no hay límite de misiones a la vez
+S = flota(100, 8); S.naves.push(...con(1, "carguero", 8, 3)); ok.equal(R.lanzar(S, "asedio", 1, [{ s: [2000], f: 0 }]), null); ok.equal(R.lanzar(S, "combate", 1, [{ s: S.naves.slice(-10).map(h => h.i), f: 0 }]), null);
+for (let j = 0; j < 10; j++) ok(R.lanzar(S, "combate", 1, R.flotilla(S, "combate", 1, []))); ok.equal(S.mis.length, 10);
 // Bahías: 10 huecos, cola de espera e incorporación
 S = flota(99); for (let j = 0; j < 400 && !S.rp.length; j++) { S.naves.forEach(h => { delete h.rota; }); const m = R.lanzar(S, "combate", 1, R.mejores(S, "combate", 1)); R.avanzar(S, m.t1 - S.t); R.combatir(S, m.i); R.avanzar(S, 200); }
 ok(R.enBahia(S, 1).length === 10 && S.rp.length); let r0 = R.enBahia(S, 1)[0]; const cola = S.rp.length; ok(R.incorporar(S, r0.i)); ok(R.enBahia(S, 1).length === 10 && S.rp.length === cola - 1 && R.ocupadas(S, "caza") === 100);
@@ -108,5 +121,5 @@ if (S.mis.length) { ok(R.pendiente(S, S.mis[0])); R.combatir(S, S.mis[0].i); R.a
 // Misión guardada con las reglas anteriores
 S = R.nuevo(); const v0 = S.naves.slice(0, 3); S.mis = [{ i: 77, k: "combate", sn: 1, ids: v0.map(h => h.i), p: 1, r: 1, ec: 0, gan: { esc: 50 }, t0: 0, t1: 20 }]; S.naves.forEach(h => { delete h.mis; }); v0.forEach(h => { h.mis = 77; }); R.completar(S); R.avanzar(S, 21); ok(!S.mis.length && S.esc === 650 && v0.every(h => !h.mis));
 // Fusión por casillas: la vista previa coincide con el resultado
-S = flota(0); S.cajas = 3000; R.abrirCajas(S, 3000); S.rd = { mando: 15 }; const mk = ["0-1", "1-1", "2-3"], vf = R.verFusion(S, mk, [1, 2, 3], true), e1 = S.esc; ok.equal(R.fusionMarcada(S, mk, [1, 2, 3], true), vf.n); ok.equal(S.esc - e1, vf.esc);
+S = flota(0); S.cajas = 3000; R.abrirCajas(S, 3000); const mk = ["0-1", "1-1", "2-3"], vf = R.verFusion(S, mk, [1, 2, 3], true), e1 = S.esc; ok.equal(R.fusionMarcada(S, mk, [1, 2, 3], true), vf.n); ok.equal(S.esc - e1, vf.esc);
 console.log("Todo correcto");

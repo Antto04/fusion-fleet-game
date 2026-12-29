@@ -14,12 +14,13 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - **Astillero:** una bahía por tipo de nave. No tiene niveles: admite cualquier pieza y nave desde el principio.
 - **🏭 Planta de procesamiento:** sustituye a los contenedores de materia. El jugador elige el tipo de nave; el nivel y las estrellas salen al azar con los pesos de Fusion Fleet. Los contenedores están listos al momento.
 - **Laboratorio:** se conserva y tendrá más bonificaciones.
-- **🏗️ Planificación:** los edificios no tienen niveles ni obras. Los mejora la mejor pieza de un tipo, suelta o montada, sin gastarla (ver «Edificios y piezas»).
-- **Escudo planetario:** mientras está activo consume plasma, impide que se pierdan recursos y suma un bonus a la defensa: 5% de base y 1% por nivel de electrónica (6% con nivel 1 y 20% con nivel 15, a 3★).
+- **🏗️ Planificación:** los edificios no tienen niveles ni obras. Los mejoran tus piezas de un tipo, y hacen falta 5 (ver «Edificios y piezas»).
+- **Puesto de mando:** no necesita piezas y no limita las misiones a la vez.
+- **Escudo planetario:** mientras está activo consume plasma, impide que se pierdan recursos y suma un bonus a la defensa: 5% de base y 1% por nivel de alas (6% con nivel 1 y 20% con nivel 15, a 3★).
 - **Fusión de cargueros, exploradores y acorazados:** mismo tipo y nivel dan una nave de un nivel más. Se necesitan 2 en los niveles 1-5, 3 en los 6-10 y 4 en los 11-14; el 15 es el máximo.
 - **Bahías:** 100 naves por tipo.
-- **⚙️ Taller:** las naves averiadas se reparan solas y gratis, de una en una: 1 minuto en los niveles 1-5, 2 en los 6-10 y 3 en los 11-15, empezando por la más fuerte. Al instante, 1.000 aleaciones por nave, una a una o con «Reparar todas». El almacén admite 100.000 aleaciones.
-- **Tiempos de misión:** los de Fusion Fleet. Ida de 5 minutos como máximo (5 × velocidad del sector / velocidad de la nave más lenta, con potenciador), 10 minutos de acción y la vuelta. Al retirarse o perder no hay acción, salvo en combate, asedio y hallazgo, donde perder también la incluye.
+- **⚙️ Taller:** las naves averiadas se reparan solas y gratis, de una en una: 1 minuto en los niveles 1-5, 2 en los 6-10 y 3 en los 11-15, empezando por la más fuerte. Cada nivel de chasis lo acorta un 2%. Al instante, 1.000 aleaciones por nave, una a una o con «Reparar todas». El almacén admite 100.000 aleaciones.
+- **Tiempos de misión:** los cazas, como en Fusion Fleet: ida de 5 minutos como máximo (5 × velocidad del sector / velocidad de la nave más lenta, con potenciador), 10 de acción y la vuelta. Transporte, investigación y asedio duran una hora: 5 + 50 + 5.
 - **Plasma y aleaciones:** los traen los cargueros.
 
 ## Traído de Fusion Fleet
@@ -35,42 +36,51 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 ## Observatorio
 
 - Cada tanda trae 10 planetas con una calidad estimada; se escanea uno y los demás se pierden.
-- Hace falta un explorador listo. Su escaneo decide la fiabilidad del informe (exacto con 120%: nivel 15 y 5★) y la calidad de los planetas.
+- El escáner es tu electrónica, como en Fusion Fleet, con la regla de las 5 piezas; no hace falta ninguna nave. Decide la fiabilidad del informe (exacto con 120%: nivel 15 y 5★) y la calidad de los planetas.
 - Cada estrella da un 5% más de escombros en misiones durante 12 horas y 20 naves abandonadas, que se desmontan en piezas.
 - La tanda siguiente llega al terminar el bonus. A diferencia de Fusion Fleet, no caduca mientras no se escanee.
 
 ## Misiones
 
-Cinco tipos: exploración, combate, transporte, asedio y hallazgo. Vuelan en flotillas de 10 naves, con 100 como máximo.
+Cada una admite solo un tipo de nave, en flotillas de 10 y con 100 naves como máximo. Todas deben alcanzar la velocidad del sector.
 
-- **Requisitos:** todas las naves deben alcanzar la velocidad del sector. Combate y hallazgo piden 10 naves; exploración, una flotilla completa; transporte, un carguero (10 como máximo) con cazas de escolta; asedio, un acorazado.
-- **Fases:** ida, informe de escaneo (combatir o retirarse), acción y regreso. Los resultados se recogen solos y quedan en Informes.
-- **Combate por rondas** de Fusion Fleet, con el potenciador aplicado. Las naves vencidas vuelven averiadas en lugar de perderse.
-- **Flota rival:** segura en combate, asedio y hallazgo; 6,6% por sector en exploración y 3% por sector en transporte.
-- **Rescates:** cada flotilla completa y sin averías rescata un caza con un 30% (exploración) o un 20% (combate). Bahía de 10 huecos, con cola de espera.
-- **Hallazgos:** cuestan 10 partes por número de sector; la exploración da tantas partes como el número del sector. Si te retiras, vuelven. Premio: una nave de élite con piezas del nivel del sector, en una bahía de 10 huecos.
-- **Automatización:** repite la misión. Solo combate si no se prevén averías; se detiene si las hay, si falta algún requisito o a las 48 horas sin entrar. Con la bahía de rescate llena, desmonta los rescatados.
-- El centro de mando limita las rutas a la vez, a diferencia de Fusion Fleet.
+| Misión | Nave | Rival | Recompensa |
+|---|---|---|---|
+| Exploración | Cazas, una flotilla completa | 6,6% por sector | Una pieza por flotilla según la insignia, materia, partes de hallazgo y rescates (30%) |
+| Combate | Cazas, 10 | Siempre | Escombros, materia y rescates (20%) |
+| Hallazgo | Cazas, 10, y partes | Flota de élite | Nave del nivel del sector, escombros y materia |
+| Transporte | Cargueros | No | Plasma o aleaciones: 20 × nivel^0,8 × estrellas por carguero, +12% por sector |
+| Investigación | Exploradores | No | Una pieza por explorador y otra según su escaneo; nave abandonada con un 5% × escaneo |
+| Asedio | Acorazados | Entre el 50% y el 90% de los acorazados enviados | Escombros |
+
+- **Cazas:** enemigos, escombros y materia son los de Fusion Fleet. Escombros: 5 × nivel de cada rival destruido, +5% por sector (sin ese extra en exploración), también en la derrota. Materia: 10 × (sector − 1) más 0-20; 80 + 20 × (sector − 6) más 0-40; 400 + 100 × (sector − 11) más 0-200.
+- **Asedio:** 30 × nivel de cada acorazado destruido, +5% por sector.
+- **Fases:** ida, informe de escaneo (combatir o retirarse) si hay rival, acción y regreso. Los resultados se recogen solos y quedan en Informes.
+- **Averías:** las naves vencidas vuelven averiadas en lugar de perderse.
+- **Naves abandonadas:** cazas (bahía de rescate) o naves enteras (su bahía). Si no caben, se convierten en piezas o escombros.
+- **Automatización:** repite la misión. Solo combate si no se prevén averías; se detiene si las hay, si falta algún requisito o a las 48 horas sin entrar.
 
 ## Edificios y piezas
 
-Rendimiento = nivel de la pieza × efecto de sus estrellas: 1★ −50%, 2★ −25%, 3★ sin cambios, 4★ +10%, 5★ +20%. Cuenta la pieza con mayor rendimiento (de 0 a 18).
+Cada edificio usa tus mejores piezas de un tipo, sueltas o montadas, sin gastarlas. Hacen falta 5: cuenta la quinta mejor. Las estrellas cambian el rendimiento: 1★ −50%, 2★ −25%, 3★ sin cambios, 4★ +10%, 5★ +20%.
 
-| Edificio | Pieza | Efecto por punto de rendimiento | Estado |
-|---|---|---|---|
-| Escudo planetario | Electrónica | +1% de defensa sobre el 5% de base; +60 de depósito de plasma sobre 200 (gasto fijo: 12 por hora) | Decidido |
-| Centro de mando | Propulsor | Una misión a la vez más cada 3 puntos; almacenes mayores | Propuesta |
-| Planta de procesamiento | Motor | −2% de coste en materia; naves 6-10 desde 4 y 11-15 desde 8 | Propuesta |
-| Taller | Chasis | +2% de aleaciones en los transportes | Propuesta |
-| Observatorio | Alas | +1% de escaneo de planetas | Propuesta |
+| Edificio | Piezas | Efecto |
+|---|---|---|
+| Escudo planetario | Alas | 5% de defensa y +1% por nivel |
+| Taller | Chasis | −2% de tiempo de reparación por nivel |
+| Observatorio | Electrónica | Escaneo de Fusion Fleet: del 26% (nivel 1, 1★) al 120% (nivel 15, 5★), con informes exactos |
+| Planta | Motores | 5 motores de nivel 1-5, 6-10 u 11-15 (o superior) permiten crear naves de ese grupo. No cuentan las estrellas |
+| Puesto de mando | Ninguna | Misiones sin límite |
+
+Almacenes fijos: 100.000.000 de escombros y 2.000, 10.000 y 50.000 de cada materia (los de Fusion Fleet), 100.000 aleaciones y 5.000 de plasma. El escudo gasta 50 de plasma por hora y 100 por ataque recibido.
 
 ## Contenedores de naves
 
-| Contenedor | Materia | Coste | Rendimiento de motor | Nivel de la nave |
+| Contenedor | Materia | Coste | 5 motores de nivel | Nivel de la nave |
 |---|---|---|---|---|
-| Básico | Base | 100 | 0 | 1-5 |
-| Avanzado | Avanzada | 400 | 4 | 6-10 |
-| Divino | Divina | 1.200 | 8 | 11-15 |
+| Básico | Base | 100 | 1 | 1-5 |
+| Avanzado | Avanzada | 400 | 6 | 6-10 |
+| Divino | Divina | 1.200 | 11 | 11-15 |
 
 Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%, 28,6%, 14,3%, 7,1% y 2,4%.
 
@@ -85,24 +95,20 @@ Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%
 - Atacar exige 3 naves listas; máximo 10 ataques al día. Una victoria da el 30% de los recursos del rival si no tiene escudo.
 - En el modo online llega un ataque cada 8-16 horas. La temporada dura 30 días de juego.
 
-## Aleaciones
-
-Un carguero de 3★ trae 70, 375, 919 o 1.637 en un sector igual a su nivel (1, 5, 10 y 15), con chasis sin bonus. Una reparación al instante cuesta siempre 1.000.
-
 ## Ritmo medido
 
-`node planeta/simular.js 30 4`: 4 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00, sin automatizar misiones. Con `14 2 online auto`, 2 partidas que además automatizan transporte, exploración y asedio.
+`node planeta/simular.js 30 3`: 3 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00, sin automatizar misiones. Con `7 2 online auto`, 2 partidas que las automatizan, salvo combates y hallazgos.
 
 | Día | Poder sin automatizar | Liga | Poder automatizando | Liga |
 |---|---|---|---|---|
-| 1 | 304.373 | Novatos de hierro | 284.751 | Novatos de hierro |
-| 3 | 1.099.466 | Pilotos de bronce | 1.189.168 | Pilotos de bronce |
-| 7 | 2.717.407 | Pilotos de plata | 3.091.378 | Pilotos de oro |
-| 14 | 3.793.779 | Pilotos de oro | 4.580.480 | Comandantes de platino |
-| 21 | 4.533.403 | Comandantes de platino | | |
-| 30 | 5.138.317 | Comandantes de diamante | | |
+| 1 | 327.715 | Novatos de hierro | 302.100 | Novatos de hierro |
+| 3 | 1.278.443 | Pilotos de bronce | 1.385.585 | Pilotos de bronce |
+| 7 | 2.777.051 | Pilotos de plata | 3.205.548 | Pilotos de oro |
+| 14 | 3.879.495 | Pilotos de oro | | |
+| 21 | 4.488.688 | Comandantes de platino | | |
+| 30 | 5.104.761 | Comandantes de diamante | | |
 
-Al automatizar, el almacén de aleaciones se llena entre los días 3 y 7. Con tan pocas partidas, las cifras son orientativas.
+Con tan pocas partidas, las cifras son orientativas.
 
 Es una estimación con decisiones sencillas: hay que contrastarla con partidas reales.
 
