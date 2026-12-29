@@ -16,14 +16,14 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - **Laboratorio:** se conserva y tendrá más bonificaciones.
 - **🏗️ Planificación:** los edificios no tienen niveles ni obras. Los mejoran tus piezas de un tipo, y hacen falta 5 (ver «Edificios y piezas»).
 - **Puesto de mando:** no necesita piezas y no limita las misiones a la vez.
-- **Escudo planetario:** encendido, frena cualquier ataque y gasta 1.000 de plasma por hora. El almacén es de 100.000 y se empieza con él lleno. Las alas refuerzan la vida y el ataque de las naves que defienden sin escudo: 5% de base y 1% por nivel.
+- **Escudo planetario:** encendido, frena cualquier ataque y gasta 100 de plasma por hora. El almacén es de 10.000 y se empieza con él lleno. Las alas refuerzan la vida y el ataque de las naves que defienden sin escudo: 5% de base y 1% por nivel.
 - **Vegetación:** el suelo pasa de rojo a verde y brotan plantas según el nivel medio de los edificios.
 - **Bahías:** muestran siempre datos base; el potenciador solo se ve en las misiones y en el informe de escaneo.
 - **Inicio:** un caza, un carguero, un explorador y un acorazado de nivel 1 y 3★, sin misiones en marcha.
 - **Fusión de cargueros, exploradores y acorazados:** mismo tipo y nivel dan una nave de un nivel más. Se necesitan 2 en los niveles 1-5, 3 en los 6-10 y 4 en los 11-14; el 15 es el máximo.
 - **Bahías:** 100 naves por tipo.
 - **⚙️ Taller:** las naves averiadas se reparan solas y gratis, de una en una: 1 minuto en los niveles 1-5, 2 en los 6-10 y 3 en los 11-15, empezando por la más fuerte. Cada nivel de chasis lo acorta un 2%. Al instante, 1.000 aleaciones por nave, una a una o con «Reparar todas». El almacén admite 100.000 aleaciones.
-- **Tiempos de misión:** los cazas, como en Fusion Fleet: ida de 5 minutos como máximo (5 × velocidad del sector / velocidad de la nave más lenta, con potenciador), 10 de acción y la vuelta. Transporte, investigación y asedio duran una hora: 5 + 50 + 5.
+- **Tiempos de misión:** los cazas, como en Fusion Fleet: ida de 5 minutos como máximo (5 × velocidad del sector / velocidad de la nave más lenta, con potenciador), 10 de acción y la vuelta. El transporte sigue los mismos tiempos. Investigación y asedio duran una hora: 5 + 50 + 5.
 - **Plasma y aleaciones:** los traen los cargueros.
 
 ## Traído de Fusion Fleet
@@ -60,7 +60,7 @@ Cada una admite solo un tipo de nave, en flotillas de 10 y con 100 naves como m�
 | Exploración | Cazas, una flotilla completa | 6,6% por sector | Una pieza por flotilla según la insignia, materia, partes de hallazgo y rescates (30%) |
 | Combate | Cazas, 10 | Siempre | Escombros, materia y rescates (20%) |
 | Hallazgo | Cazas, 10, y partes | Flota de élite | Nave del nivel del sector, escombros y materia |
-| Transporte | Cargueros | No | Plasma o aleaciones: 10 × nivel × estrellas por carguero, en cualquier sector |
+| Transporte | Cargueros | No | Plasma o aleaciones: 5 × nivel × estrellas por carguero, en cualquier sector |
 | Investigación | Exploradores | No | Por explorador: una pieza con probabilidad igual a su escaneo en exploración, y una nave abandonada igual a su escaneo en combate |
 | Asedio | Acorazados | Los mismos que en combate | Como el combate, con los escombros × 10 si se gana |
 
@@ -84,7 +84,7 @@ Cada edificio usa tus mejores piezas de un tipo, sueltas o montadas, sin gastarl
 | Planta | Motores | 5 motores de nivel 1-5, 6-10 u 11-15 (o superior) permiten crear naves de ese grupo. No cuentan las estrellas |
 | Puesto de mando | Ninguna | Misiones sin límite |
 
-Almacenes fijos: 100.000.000 de escombros y 2.000, 10.000 y 50.000 de cada materia (los de Fusion Fleet), 100.000 aleaciones y 100.000 de plasma.
+Almacenes fijos: 100.000.000 de escombros y 2.000, 10.000 y 50.000 de cada materia (los de Fusion Fleet), 100.000 aleaciones y 10.000 de plasma.
 
 ## Contenedores de naves
 
@@ -100,8 +100,9 @@ Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%
 
 - La flota inicial incluye un carguero.
 - Las naves derrotadas quedan averiadas; no se pierden.
-- **Flotas enemigas (los dos modos):** cada minuto sin ataques suma un 1% a la probabilidad de que venga una; de media, cada 12 minutos. El escudo las frena sin coste.
+- **Flotas enemigas (los dos modos):** cada 5 minutos se sortea si viene una, y la probabilidad sube un 1% cada vez hasta que llega. De media, una por hora. El escudo las frena sin coste.
 - **Composición:** se forman como en un combate de los sectores 1-15, elegido con los pesos de nivel de las piezas. Los niveles altos son raros.
+- **Escaneo:** la mejor electrónica del jugador, montada o suelta y con el potenciador, escanea cada nave enemiga con su % de probabilidad. El informe compara las flotas y prevé el resultado.
 - **Defensa:** tardan de 1 a 5 minutos en llegar. Defienden los cazas y acorazados libres. Las misiones automáticas de esas naves que puedan volver a tiempo se pausan y luego siguen donde estaban; las manuales no se interrumpen. Se puede encender el escudo antes de que lleguen.
 - **Resultado:** los rivales destruidos dan sus escombros. Perder cuesta el 10% de escombros y aleaciones; nunca naves ni materias. Las averiadas van al taller.
 - Estrellas al fusionar, como en las piezas: gana la más repetida y, si no hay, la media a la baja.
@@ -115,12 +116,12 @@ Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%
 
 | Día | Poder sin automatizar | Liga | Poder automatizando | Liga |
 |---|---|---|---|---|
-| 1 | 244.615 | Novatos de hierro | 523.822 | Novatos de hierro |
-| 3 | 1.206.955 | Pilotos de bronce | 2.190.266 | Pilotos de plata |
-| 7 | 2.901.657 | Pilotos de plata | 4.349.887 | Comandantes de platino |
-| 14 | 4.150.495 | Comandantes de platino | 6.107.921 | Piratas espaciales |
-| 21 | 4.853.099 | Comandantes de platino | | |
-| 30 | 5.650.406 | Comandantes de diamante | | |
+| 1 | 238.349 | Novatos de hierro | 255.070 | Novatos de hierro |
+| 3 | 1.039.436 | Pilotos de bronce | 1.785.180 | Pilotos de bronce |
+| 7 | 2.728.298 | Pilotos de plata | 4.403.484 | Comandantes de platino |
+| 14 | 4.010.143 | Comandantes de platino | 6.301.745 | Piratas espaciales |
+| 21 | 4.681.915 | Comandantes de platino | | |
+| 30 | 5.298.003 | Comandantes de diamante | | |
 
 Con tan pocas partidas, las cifras son orientativas.
 

@@ -39,7 +39,7 @@ function jugar(S) {
     }
   };
   const todo = k => sn => R.mejores(S, k, sn), dos = k => sn => R.flotilla(S, k, sn, R.flotilla(S, k, sn, []));
-  probar("transporte", todo("transporte"), S.plasma < 40000 ? "plasma" : "ale");
+  probar("transporte", todo("transporte"), S.plasma < 4000 ? "plasma" : "ale");
   // Investigación: el sector que más compensa entre nivel y número de exploradores
   const vale = sn => { const q = R.previsto(S, "investigacion", sn, R.mejores(S, "investigacion", sn)); return q.av ? 0 : sn * (q.gan.pz + 5 * q.naves); };
   probar("investigacion", todo("investigacion"), "", Array.from({ length: 15 }, (_, i) => i + 1).reduce((a, b) => vale(b) >= vale(a) ? b : a));
