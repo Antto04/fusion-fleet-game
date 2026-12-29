@@ -25,15 +25,15 @@
     acorazado: { n: "Acorazado", pl: "Acorazados", d: "Asedios: vale por cuatro cazas" }
   };
   const MATERIAS = [
-    { k: "base", n: "Materia base", coste: 100, min: 15, planta: 0, rango: "1-5" },
-    { k: "avanzada", n: "Materia avanzada", coste: 400, min: 60, planta: 4, rango: "6-10" },
-    { k: "divina", n: "Materia divina", coste: 1200, min: 180, planta: 8, rango: "11-15" }
+    { k: "base", n: "Materia base", coste: 100, planta: 0, rango: "1-5" },
+    { k: "avanzada", n: "Materia avanzada", coste: 400, planta: 4, rango: "6-10" },
+    { k: "divina", n: "Materia divina", coste: 1200, planta: 8, rango: "11-15" }
   ];
   // Los edificios no tienen niveles: los mejora tu mejor pieza de un tipo (t), suelta o montada, sin gastarla
   const EDIFICIOS = {
     mando: { n: "Centro de mando", t: 0, d: "Permite más misiones a la vez y amplía los almacenes" },
     planta: { n: "Planta de procesamiento", t: 1, d: "Convierte materias en contenedores de naves" },
-    taller: { n: "Taller", t: 2, d: "Repara toda la flota a la vez" },
+    taller: { n: "Taller", t: 2, d: "Repara las naves de una en una y aprovecha mejor las aleaciones" },
     observatorio: { n: "Observatorio", t: 3, d: "Estima la calidad de los planetas" },
     escudo: { n: "Escudo planetario", t: 4, d: "Consume plasma; evita robos y refuerza la defensa" }
   };
@@ -98,6 +98,7 @@
       (S.obras || []).forEach(o => { const f = Math.pow(1.7, S.ed[o.k] - 1), c = C[o.k]; S.esc += Math.round(c[0] * f); S.ale += Math.round(c[1] * f); });
       delete S.ed; delete S.obras;
     }
+    if (S.naves.filter(h => h.rep).length > 1) S.naves.forEach(h => { delete h.rep; });   // antes se reparaban todas a la vez
     if (S.bloq === undefined) S.bloq = 0;
     if (S.pmax === undefined) S.pmax = 0;
     if (S.puntos === undefined) S.puntos = 0;
@@ -127,7 +128,7 @@
   const rend = (S, k) => S.rd && S.rd[k] !== undefined ? S.rd[k] : piezaDe(S, k)[2];   // S.rd fuerza un valor en comparaciones y pruebas
 
   const topes = S => ({
-    esc: Math.round(1000 * Math.pow(1.5, rend(S, "mando"))), ale: Math.round(250 * Math.pow(1.5, rend(S, "mando"))),
+    esc: Math.round(1000 * Math.pow(1.5, rend(S, "mando"))), ale: 100000,
     plasma: Math.round(200 + 60 * rend(S, "escudo")), mat: Math.round(1000 + 400 * rend(S, "mando"))
   });
   function sumar(S, k, n) {
@@ -135,12 +136,11 @@
     if (typeof k === "number") S.mat[k] = Math.min(Math.max(t.mat, S.mat[k]), S.mat[k] + n);
     else S[k] = Math.min(Math.max(t[k], S[k]), S[k] + n);
   }
-  const BAHIA = 100, TALLER = 500;
+  const BAHIA = 100, REPARAR = 1000;             // aleaciones por reparación al instante
   const bahia = () => BAHIA;
   const ocupadas = (S, k) => S.naves.filter(h => h.k === k && !h.r).length + S.cont.filter(c => c.k === k).length;
   const lista = (S, h) => !h.rota && !h.mis;
   const cupoMis = S => 2 + Math.floor(rend(S, "mando") / 3);
-  const cupoPlanta = S => 1 + Math.floor(rend(S, "planta") / 4);
   const gastoEscudo = () => 12;             // plasma por hora
   const escudoActivo = S => S.escudoOn && S.plasma > 0;
   const bonusEscudo = S => 0.05 + 0.01 * rend(S, "escudo");  // 5% de base y 1% por nivel de electrónica
@@ -149,31 +149,32 @@
   function efectos(S, k, e) {
     const X = { ...S, rd: { ...S.rd, [k]: e } }, t = topes(X), pc = x => String(Math.round(x * 10) / 10).replace(".", ",") + "%";
     return {
-      mando: () => [["Misiones a la vez", cupoMis(X)], ["Almacén de escombros", t.esc], ["Almacén de aleaciones", t.ale], ["Almacén de cada materia", t.mat]],
-      planta: () => [["Líneas de producción", cupoPlanta(X)], ["Tiempo de fabricación", pc(100 * Math.pow(0.95, e))], ["Naves de nivel", MATERIAS.filter(m => e >= m.planta).pop().rango.replace(/^.*-/, "hasta ")]],
-      taller: () => [["Reparar toda la flota", minTaller(X) + " min"], ["Coste al instante", pc(100 - 3 * e)]],
+      mando: () => [["Misiones a la vez", cupoMis(X)], ["Almacén de escombros", t.esc], ["Almacén de cada materia", t.mat]],
+      planta: () => [["Coste en materia", pc(100 - 2 * e)], ["Naves de nivel", MATERIAS.filter(m => e >= m.planta).pop().rango.replace(/^.*-/, "hasta ")]],
+      taller: () => [["Aleaciones por transporte", "+" + pc(2 * e)]],
       observatorio: () => [["Escaneo extra", "+" + pc(e)]],
       escudo: () => [["Defensa extra", pc(100 * bonusEscudo(X))], ["Depósito de plasma", t.plasma]]
     }[k]();
   }
 
-  // Planta: se elige el tipo de nave; nivel y estrellas salen al azar
+  // Planta: se elige el tipo de nave; nivel y estrellas salen al azar. Los contenedores están listos al momento
+  const costeCont = (S, g) => Math.round(MATERIAS[g].coste * (1 - 0.02 * rend(S, "planta")));
   function puedeCrear(S, k, g) {
     const m = MATERIAS[g];
     if (rend(S, "planta") < m.planta) return "Requiere motor de nivel " + m.planta;
-    if (S.mat[g] < m.coste) return "Falta materia";
-    if (S.cont.filter(c => c.t1 > S.t).length >= cupoPlanta(S)) return "Línea de producción ocupada";
+    if (S.mat[g] < costeCont(S, g)) return "Falta materia";
     if (ocupadas(S, k) >= bahia(S, k)) return "Bahía llena";
     return "";
   }
-  function crear(S, k, g) {
-    if (puedeCrear(S, k, g)) return false;
-    S.mat[g] -= MATERIAS[g].coste;
-    S.cont.push({ i: S.id++, k, g, t0: S.t, t1: S.t + Math.round(MATERIAS[g].min * Math.pow(0.95, rend(S, "planta"))) });
-    return true;
+  const maxCrear = (S, k, g) => puedeCrear(S, k, g) ? 0 : Math.min(bahia(S, k) - ocupadas(S, k), Math.floor(S.mat[g] / costeCont(S, g)));
+  function crear(S, k, g, n = 1) {
+    n = Math.min(n, maxCrear(S, k, g)); if (n <= 0) return 0;
+    S.mat[g] -= n * costeCont(S, g);
+    for (let j = 0; j < n; j++) S.cont.push({ i: S.id++, k, g });
+    return n;
   }
   function abrir(S, i) {
-    const n = S.cont.findIndex(c => c.i === i && c.t1 <= S.t);
+    const n = S.cont.findIndex(c => c.i === i);
     if (n < 0) return null;
     const c = S.cont.splice(n, 1)[0];
     return nave(S, c.k, 5 * c.g + sortear(PESOS) + 1, sortear(PESOS) + 1);
@@ -345,25 +346,30 @@
   }
   function fusionarTodo(S, k) { let n = 0; for (let l = 1; l < NIVEL_MAX; l++) while (fusionar(S, k, l, true)) n++; return n; }
 
-  // Taller: gratis para todas a la vez, o al instante con aleaciones. 63 minutos, menos 3 por nivel de chasis
-  const minTaller = S => Math.round(63 - 3 * rend(S, "taller"));
-  const costeRep = (S, h, e = rend(S, "taller")) => Math.max(1, Math.round(15 * Math.pow(h.l, 1.6) * (h.k === "acorazado" ? 3 : 1) * (1 - 0.03 * e)));
-  const averiadas = S => S.naves.filter(h => h.rota);
-  const costeRepTodas = S => { const e = rend(S, "taller"); return averiadas(S).reduce((a, h) => a + costeRep(S, h, e), 0); };
-  function repararTodas(S) {
-    const hs = averiadas(S).filter(h => !h.rep).slice(0, TALLER - S.naves.filter(h => h.rep).length);
-    hs.forEach(h => { h.rep = { t0: S.t, t1: S.t + minTaller(S) }; }); return hs.length;
+  // Taller: repara solo, de una en una y gratis, empezando por la más fuerte. Con aleaciones, al instante
+  const minRep = h => h.l <= 5 ? 1 : h.l <= 10 ? 2 : 3;
+  const averiadas = S => S.naves.filter(h => h.rota).sort((a, b) => (b.rep ? 1 : 0) - (a.rep ? 1 : 0) || fuerza(b) - fuerza(a));
+  function taller(S) {
+    if (S.naves.some(h => h.rep)) return;
+    const h = averiadas(S)[0]; if (h) h.rep = { t0: S.t, t1: S.t + minRep(h) };
   }
+  // Naves averiadas en orden, con la hora a la que saldrá cada una
+  function colaTaller(S) { let t = S.t; return averiadas(S).map(h => { t = h.rep ? h.rep.t1 : t + minRep(h); return { h, t }; }); }
   function repararYa(S, i) {
     const h = S.naves.find(x => x.i === i);
-    if (!h || !h.rota || S.ale < costeRep(S, h)) return false;
-    S.ale -= costeRep(S, h); delete h.rota; delete h.rep; return true;
+    if (!h || !h.rota || S.ale < REPARAR) return false;
+    S.ale -= REPARAR; delete h.rota; delete h.rep; taller(S); return true;
   }
   // Si no alcanza para todas, empieza por las más fuertes
-  const repararYaTodas = S => averiadas(S).sort((a, b) => fuerza(b) - fuerza(a)).filter(h => repararYa(S, h.i)).length;
+  function repararYaTodas(S) {
+    const hs = averiadas(S).slice(0, Math.floor(S.ale / REPARAR));
+    hs.forEach(h => { S.ale -= REPARAR; delete h.rota; delete h.rep; }); taller(S); return hs.length;
+  }
 
   // Misiones por flotillas
-  const duracion = (k, sn) => Math.round((k === "asedio" ? 2 : 1) * (15 + 12 * sn));
+  // Tiempos de Fusion Fleet: hasta 5 minutos de ida, según la nave más lenta, 10 de acción y otro tanto de vuelta
+  const IDA = 5, ACCION = 10;
+  const ida = (sn, vp) => Math.max(1 / 60, IDA * Math.min(1, velocidad(sn) / vp));
   const velocidad = sn => TABLA[0][sn - 1];                  // la que exige cada sector
   const pesoCombate = h => { const v = unidad(h); return v[1] * v[2] / (1 - v[3] / 100); };
   const idsDe = fl => fl.flatMap(f => f.s);
@@ -438,11 +444,10 @@
   function previsto(S, k, sn, fl, carg) {
     const M = MISIONES[k], ids = idsDe(fl), hs = busca(S, ids), b = potenciador(S), g = grupo(sn), gan = {}, rq = velocidad(sn), llenas = fl.filter(f => f.s.length === FLOTILLA).length;
     const vel = hs.length ? Math.min(...hs.map(h => unidad(h)[0])) : 0, vp = hs.length ? Math.min(...hs.map(h => unidad(h, b)[0])) : rq;
-    // Una flota más rápida de lo exigido acorta el viaje
-    const min = Math.round(duracion(k, sn) * Math.max(0.6, Math.min(1, Math.pow(rq / vp, 0.3))));
+    const min = ACCION + 2 * ida(sn, vp);
     if (k === "combate" || k === "hallazgo") { gan.esc = Math.round(ESC * Math.pow(sn, 1.6)); gan["m" + g] = Math.round(MAT * materiaDe(sn)); }
     if (k === "asedio") { gan.esc = Math.round(3 * ESC * Math.pow(sn, 1.6)); gan["m" + g] = Math.round(3 * MAT * materiaDe(sn)); }
-    if (k === "transporte") gan[carg || "ale"] = Math.round(hs.filter(h => h.k === "carguero").reduce((a, h) => a + carga(h), 0) * (1 + 0.12 * (sn - 1)));
+    if (k === "transporte") gan[carg || "ale"] = Math.round(hs.filter(h => h.k === "carguero").reduce((a, h) => a + carga(h), 0) * (1 + 0.12 * (sn - 1)) * (carg === "plasma" ? 1 : 1 + 0.02 * rend(S, "taller")));
     if (k === "exploracion") {
       const li = fl.filter(f => f.s.length === FLOTILLA).map(f => hs.find(h => h.i === insigniaDe(S, k, f))).filter(Boolean), e = li.reduce((a, h) => a + explora(h), 0) / 100;
       gan["m" + g] = Math.round(materiaDe(sn) * e); gan.hallazgo = Math.min(0.6, 0.06 * li.filter(h => h.k === "explorador").reduce((a, h) => a + explora(h), 0) / 100);
@@ -458,7 +463,7 @@
   function lanzar(S, k, sn, fl, o = {}) {
     fl = fl.filter(f => f.s.length).map(f => ({ s: f.s.slice(), f: insigniaDe(S, k, f) }));
     const q = previsto(S, k, sn, fl, o.carg); if (q.av && !o.libre) return null;
-    const ids = idsDe(fl), m = { i: S.id++, k, sn, carg: o.carg, fl, ids, gan: q.gan, dur: q.min, t0: S.t, t1: S.t + Math.max(1, Math.round(q.min * 0.3)), enc: Math.random() < q.prob ? 1 : 0 };
+    const ids = idsDe(fl), m = { i: S.id++, k, sn, carg: o.carg, fl, ids, gan: q.gan, t0: S.t, t1: S.t + (q.min - ACCION) / 2, enc: Math.random() < q.prob ? 1 : 0 };
     if (o.au) m.au = o.au;
     if (k === "hallazgo") { m.pp = costePartes(sn); S.pi -= m.pp; }
     if (m.enc) {
@@ -480,7 +485,7 @@
     const m = S.mis.find(x => x.i === i); if (!m || !pendiente(S, m)) return false;
     const r = batalla(busca(S, m.ids).map(aUnidad(potenciador(S))), m.en.map(rivalUnidad));
     m.dec = "c"; m.win = r.win; m.lost = r.lost; m.kills = r.kills; m.log = r.log; m.pp = 0;
-    m.tv = S.t + Math.round(m.dur * (r.win || (m.k !== "exploracion" && m.k !== "transporte") ? 0.4 : 0)); m.t2 = m.tv + llegada(m); return true;
+    m.tv = S.t + (r.win || (m.k !== "exploracion" && m.k !== "transporte") ? ACCION : 0); m.t2 = m.tv + llegada(m); return true;
   }
   function retirarse(S, i) {
     const m = S.mis.find(x => x.i === i); if (!m || !pendiente(S, m)) return false;
@@ -499,7 +504,7 @@
       dar("esc", Math.round((g.esc || 0) * (1 + bonusMundo(S)))); dar("ale", g.ale); dar("plasma", g.plasma); MATERIAS.forEach((_, n) => dar(n, g["m" + n]));
       if (g.hallazgo && Math.random() < g.hallazgo) {
         const k = ["carguero", "explorador", "acorazado"][azar(3)];
-        if (ocupadas(S, k) < bahia(S, k)) { S.cont.push({ i: S.id++, k, g: grupo(m.sn), t0: S.t, t1: S.t }); x.cont = k; }
+        if (ocupadas(S, k) < bahia(S, k)) { S.cont.push({ i: S.id++, k, g: grupo(m.sn) }); x.cont = k; }
       }
       const w = PESOS_NIVEL.slice(0, m.sn), pieza = () => [sortear(w) + 1, sortear(PESOS) + 1];
       const sanas = m.fl.filter(f => f.s.length === FLOTILLA && !f.s.some(i => lost.has(i)));
@@ -536,7 +541,7 @@
     let n = 0;
     S.mis.slice().forEach(m => {
       if (!m.t2 && S.t >= m.t1) {
-        if (!m.enc) { m.tv = m.t1 + Math.round(m.dur * 0.4); m.t2 = m.tv + llegada(m); n++; }
+        if (!m.enc) { m.tv = m.t1 + ACCION; m.t2 = m.tv + llegada(m); n++; }
         else if (m.au) { if (informe(S, m).r === 0) combatir(S, m.i); else retirarse(S, m.i); n++; }
         else if (!m.avi) { m.avi = 1; n++; anotar(S, MISIONES[m.k].n + " en el sector " + SECTORES[m.sn - 1] + ": flota rival detectada. Decide si combatir o retirarte."); }
       }
@@ -597,7 +602,7 @@
   function rivales(S) {
     if (!S.riv || S.t >= S.riv.t1) {
       const P = Math.max(poder(S), 5 * ref(1)), tp = topes(S);
-      S.riv = { t1: S.t + 720, l: [0.6, 0.8, 0.95, 1.1, 1.3].map(x => ({ n: nombre(), P: Math.round(P * x * (0.95 + 0.1 * Math.random())), esc: Math.round(tp.esc * (0.1 + 0.25 * Math.random())), ale: Math.round(tp.ale * (0.05 + 0.15 * Math.random())), on: Math.random() < 0.35 })) };
+      S.riv = { t1: S.t + 720, l: [0.6, 0.8, 0.95, 1.1, 1.3].map(x => ({ n: nombre(), P: Math.round(P * x * (0.95 + 0.1 * Math.random())), esc: Math.round(tp.esc * (0.1 + 0.25 * Math.random())), ale: Math.round(Math.min(tp.ale, tp.esc) * (0.05 + 0.15 * Math.random())), on: Math.random() < 0.35 })) };
     }
     return S.riv;
   }
@@ -625,11 +630,12 @@
 
   // Avanza el reloj resolviendo cada suceso en su orden
   function avanzar(S, min) {
+    taller(S);
     const fin = S.online ? Math.min(S.fin, S.t + min) : S.t + min; let cambios = 0;
     for (;;) {
       let sig = fin;
       const ver = t => { if (t > S.t && t < sig) sig = t; };
-      S.mis.forEach(m => { ver(m.t1); if (m.t2) ver(m.t2); }); S.cont.forEach(c => ver(c.t1)); S.naves.forEach(h => h.rep && ver(h.rep.t1)); if (S.online) ver(S.atq);
+      S.mis.forEach(m => { ver(m.t1); if (m.t2) ver(m.t2); }); S.naves.forEach(h => h.rep && ver(h.rep.t1)); if (S.online) ver(S.atq);
       ver(S.bloq); if (S.mun && S.mun.cur) ver(S.mun.cur.t1);
       if (S.escudoOn) {
         const antes = S.plasma; S.plasma = Math.max(0, S.plasma - gastoEscudo(S) * (sig - S.t) / 60);
@@ -642,12 +648,11 @@
       if (S.mun && S.mun.cur && ant < S.mun.cur.t1 && S.t >= S.mun.cur.t1) { anotar(S, "El observatorio ha encontrado una nueva tanda de planetas."); cambios++; }
       if (S.online && S.t >= S.atq && S.t < S.fin) { ataque(S, nombre()); S.atq = S.t + 480 + Math.floor(Math.random() * 480); cambios++; }
       S.naves.forEach(h => { if (h.rep && h.rep.t1 <= S.t) { delete h.rep; delete h.rota; cambios++; } });
-      cambios += moverMisiones(S);
-      cambios += S.cont.filter(c => c.t1 > ant && c.t1 <= S.t).length;
+      cambios += moverMisiones(S); taller(S);
       if (S.t >= fin) { if (cambios) registrar(S); return cambios; }
     }
   }
 
-  raiz.Reglas = { FLOTILLA, MAX_NAVES, HUECOS, RIESGO, unidad, explora, velocidad, libresPara, mejores, flotilla, insigniaDe, batalla, flotaRival, riesgoPrevio, costePartes, pendiente, informe, combatir, retirarse, detener, montarCon, principales, nombrePuesto, enBahia, incorporar, desmontarBahias, fusionMarcada, fusionesPosibles, verFusion, tablaPoder, tieneNave: suelta, SECTORES, MUNDOS, CALIDAD, mejorExplorador, tanda, fallo, calidad, escanear, transferir, bonusMundo, renombrar, NIVEL_MAX, NAVES, MATERIAS, EDIFICIOS, MISIONES, PESOS, nuevo, avanzar, topes, bahia, ocupadas, lista, cupoMis, rend, piezaDe, escaneoObs, cupoPlanta, TALLER, gastoEscudo, escudoActivo, bonusEscudo, minTaller, efectos, cuantas, estrellas, grupoFusion, fusionar, fusionarTodo, averiadas, costeRepTodas, repararTodas, repararYa, repararYaTodas, puedeCrear, crear, abrir, TABLA, PIEZAS, DATO, LIGAS, ATAQUES_DIA, PRECIO_CAJA, completar, valor, datos, cuantasHay, totalPiezas, abrirCajas, comprarCajas, fusionarPiezas, fusionAuto, orden, montables, montar, desmontar, mejorFlota, cambiarPieza, precioDesguace, mejorPieza, potenciador, insignia, poder, liga, rivales, previstoAtaque, ataquesHoy, atacar, puedeEscudo, escudo, desguazar, costeRep, previsto, lanzar, ataque, fuerza, carga, escaneo, grupo };
+  raiz.Reglas = { FLOTILLA, MAX_NAVES, HUECOS, RIESGO, unidad, explora, velocidad, libresPara, mejores, flotilla, insigniaDe, batalla, flotaRival, riesgoPrevio, costePartes, pendiente, informe, combatir, retirarse, detener, montarCon, principales, nombrePuesto, enBahia, incorporar, desmontarBahias, fusionMarcada, fusionesPosibles, verFusion, tablaPoder, tieneNave: suelta, SECTORES, MUNDOS, CALIDAD, mejorExplorador, tanda, fallo, calidad, escanear, transferir, bonusMundo, renombrar, NIVEL_MAX, NAVES, MATERIAS, EDIFICIOS, MISIONES, PESOS, nuevo, avanzar, topes, bahia, ocupadas, lista, cupoMis, rend, piezaDe, escaneoObs, REPARAR, gastoEscudo, escudoActivo, bonusEscudo, minRep, colaTaller, efectos, cuantas, estrellas, grupoFusion, fusionar, fusionarTodo, averiadas, repararYa, repararYaTodas, puedeCrear, costeCont, maxCrear, crear, abrir, TABLA, PIEZAS, DATO, LIGAS, ATAQUES_DIA, PRECIO_CAJA, completar, valor, datos, cuantasHay, totalPiezas, abrirCajas, comprarCajas, fusionarPiezas, fusionAuto, orden, montables, montar, desmontar, mejorFlota, cambiarPieza, precioDesguace, mejorPieza, potenciador, insignia, poder, liga, rivales, previstoAtaque, ataquesHoy, atacar, puedeEscudo, escudo, desguazar, previsto, lanzar, ataque, fuerza, carga, escaneo, grupo };
   if (typeof module !== "undefined") module.exports = raiz.Reglas;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,4 +1,6 @@
-# Fusion Fleet: planeta. Documento de diseño
+# Cosmos Colony. Documento de diseño
+
+Nombre provisional, elegido por el autor. Icono: el acorazado básico sobre el mundo de pantanos (`iconos/`).
 
 Los puntos marcados como **propuesta** aún no están confirmados.
 
@@ -10,13 +12,14 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - **Cazas:** nave principal para expediciones, ataque y defensa. Se montan con cinco piezas, como hasta ahora.
 - **Cargueros, exploradores y acorazados:** 15 niveles, naves enteras (sin piezas), creadas con materias.
 - **Astillero:** una bahía por tipo de nave. No tiene niveles: admite cualquier pieza y nave desde el principio.
-- **🏭 Planta de procesamiento:** sustituye a los contenedores de materia. El jugador elige el tipo de nave; el nivel y las estrellas salen al azar con los pesos de Fusion Fleet.
+- **🏭 Planta de procesamiento:** sustituye a los contenedores de materia. El jugador elige el tipo de nave; el nivel y las estrellas salen al azar con los pesos de Fusion Fleet. Los contenedores están listos al momento.
 - **Laboratorio:** se conserva y tendrá más bonificaciones.
 - **🏗️ Planificación:** los edificios no tienen niveles ni obras. Los mejora la mejor pieza de un tipo, suelta o montada, sin gastarla (ver «Edificios y piezas»).
 - **Escudo planetario:** mientras está activo consume plasma, impide que se pierdan recursos y suma un bonus a la defensa: 5% de base y 1% por nivel de electrónica (6% con nivel 1 y 20% con nivel 15, a 3★).
 - **Fusión de cargueros, exploradores y acorazados:** mismo tipo y nivel dan una nave de un nivel más. Se necesitan 2 en los niveles 1-5, 3 en los 6-10 y 4 en los 11-14; el 15 es el máximo.
-- **Bahías:** 100 naves por tipo. El taller admite 500, así que cabe toda la flota.
-- **⚙️ Taller:** "Reparar todas" arregla toda la flota a la vez, gratis: 60 minutos con un chasis de nivel 1 y 18 con uno de nivel 15. Con aleaciones, al instante; el coste depende del nivel de la nave y baja un 3% por nivel de chasis.
+- **Bahías:** 100 naves por tipo.
+- **⚙️ Taller:** las naves averiadas se reparan solas y gratis, de una en una: 1 minuto en los niveles 1-5, 2 en los 6-10 y 3 en los 11-15, empezando por la más fuerte. Al instante, 1.000 aleaciones por nave, una a una o con «Reparar todas». El almacén admite 100.000 aleaciones.
+- **Tiempos de misión:** los de Fusion Fleet. Ida de 5 minutos como máximo (5 × velocidad del sector / velocidad de la nave más lenta, con potenciador), 10 minutos de acción y la vuelta. Al retirarse o perder no hay acción, salvo en combate, asedio y hallazgo, donde perder también la incluye.
 - **Plasma y aleaciones:** los traen los cargueros.
 
 ## Traído de Fusion Fleet
@@ -57,8 +60,8 @@ Rendimiento = nivel de la pieza × efecto de sus estrellas: 1★ −50%, 2★ �
 |---|---|---|---|
 | Escudo planetario | Electrónica | +1% de defensa sobre el 5% de base; +60 de depósito de plasma sobre 200 (gasto fijo: 12 por hora) | Decidido |
 | Centro de mando | Propulsor | Una misión a la vez más cada 3 puntos; almacenes mayores | Propuesta |
-| Planta de procesamiento | Motor | −5% de tiempo; una línea más cada 4 puntos; naves 6-10 desde 4 y 11-15 desde 8 | Propuesta |
-| Taller | Chasis | −3 minutos sobre 63 y −3% de coste al instante | Propuesta |
+| Planta de procesamiento | Motor | −2% de coste en materia; naves 6-10 desde 4 y 11-15 desde 8 | Propuesta |
+| Taller | Chasis | +2% de aleaciones en los transportes | Propuesta |
 | Observatorio | Alas | +1% de escaneo de planetas | Propuesta |
 
 ## Contenedores de naves
@@ -79,35 +82,27 @@ Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%
 - Sin escudo, perder una defensa cuesta el 30% de escombros y aleaciones. Nunca se roban naves ni materias.
 - Estrellas al fusionar, como en las piezas: gana la más repetida y, si no hay, la media a la baja.
 - Si no hay aleaciones para todas, se reparan primero las naves más fuertes.
-- Un propulsor más rápido acorta los viajes; un escaneo mejor reduce las averías.
 - Atacar exige 3 naves listas; máximo 10 ataques al día. Una victoria da el 30% de los recursos del rival si no tiene escudo.
 - En el modo online llega un ataque cada 8-16 horas. La temporada dura 30 días de juego.
 
 ## Aleaciones
 
-| Nivel | Reparar un caza | Reparar un acorazado | Trae un carguero de 3★ |
-|---|---|---|---|
-| 1 | 15 | 44 | 70 |
-| 5 | 191 | 573 | 375 |
-| 10 | 579 | 1.738 | 919 |
-| 15 | 1.108 | 3.325 | 1.637 |
-
-Costes con un chasis de nivel 1 y 3★; carga por viaje a un sector igual al nivel. El jugador simulado paga al instante alrededor de la mitad de las reparaciones y espera en el resto.
+Un carguero de 3★ trae 70, 375, 919 o 1.637 en un sector igual a su nivel (1, 5, 10 y 15), con chasis sin bonus. Una reparación al instante cuesta siempre 1.000.
 
 ## Ritmo medido
 
-`node planeta/simular.js 30 8`: 8 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00. Poder medio y liga que le corresponde.
+`node planeta/simular.js 30 4`: 4 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00, sin automatizar misiones. Con `14 2 online auto`, 2 partidas que además automatizan transporte, exploración y asedio.
 
-| Día | Rendimiento medio de los edificios | Poder | Liga |
-|---|---|---|---|
-| 1 | 12,8 | 292.483 | Novatos de hierro |
-| 3 | 14,9 | 1.121.798 | Pilotos de bronce |
-| 7 | 16,4 | 2.634.724 | Pilotos de plata |
-| 14 | 17,0 | 3.755.653 | Pilotos de oro |
-| 21 | 17,3 | 4.459.160 | Comandantes de platino |
-| 30 | 17,5 | 5.024.768 | Comandantes de diamante |
+| Día | Poder sin automatizar | Liga | Poder automatizando | Liga |
+|---|---|---|---|---|
+| 1 | 304.373 | Novatos de hierro | 284.751 | Novatos de hierro |
+| 3 | 1.099.466 | Pilotos de bronce | 1.189.168 | Pilotos de bronce |
+| 7 | 2.717.407 | Pilotos de plata | 3.091.378 | Pilotos de oro |
+| 14 | 3.793.779 | Pilotos de oro | 4.580.480 | Comandantes de platino |
+| 21 | 4.533.403 | Comandantes de platino | | |
+| 30 | 5.138.317 | Comandantes de diamante | | |
 
-Los edificios se acercan al máximo en la primera semana. Los escombros solo compran contenedores de piezas y las aleaciones solo pagan reparaciones al instante.
+Al automatizar, el almacén de aleaciones se llena entre los días 3 y 7. Con tan pocas partidas, las cifras son orientativas.
 
 Es una estimación con decisiones sencillas: hay que contrastarla con partidas reales.
 
@@ -118,8 +113,7 @@ Es una estimación con decisiones sencillas: hay que contrastarla con partidas r
 
 ## Por decidir
 
-1. Nombre del juego.
-2. ¿Torretas como edificio propio, además del escudo?
+1. ¿Torretas como edificio propio, además del escudo?
 
 ## Archivos
 

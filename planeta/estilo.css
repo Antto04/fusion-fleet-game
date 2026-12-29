@@ -109,3 +109,6 @@ ol{margin:4px 0;padding-left:28px}ol li{border:0;padding:2px 0;font-size:14px}
 @media(max-width:600px){#vel{max-width:160px}.tipos button{font-size:12px;letter-spacing:-.2px}.tres button{padding-inline:12px;font-size:15px}}
 .rends{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-top:8px}.rends b{display:block}.pot p{margin:6px 0}
 .fila.pot:has(dl){align-items:flex-start}.pot dd small{white-space:nowrap}
+h1{display:flex;align-items:center;gap:8px;white-space:nowrap}h1 img{border-radius:9px}
+@media(max-width:600px){h1{font-size:17px}h1 img{width:32px;height:32px}#vel{max-width:128px}}
+@media(max-width:380px){h1 small{display:none}#vel{max-width:120px}}

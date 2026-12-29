@@ -20,13 +20,25 @@ for (let l = 1; l <= 14; l++) {
 }
 S.naves = con(8, "carguero", 15, 3); ok.equal(R.fusionar(S, "carguero", 15), null);
 S.naves = con(2, "carguero", 1, 3); S.naves[0].rota = 1; ok.equal(R.fusionar(S, "carguero", 1), null);
-// Taller: 400 naves a la vez en una hora exacta
-S = R.nuevo(); S.mis = []; S.naves = Object.keys(R.NAVES).flatMap((k, j) => con(100, k, 5, 3).map(h => ({ ...h, p: k === "caza" ? R.PIEZAS.map(() => [5, 3]) : undefined, i: h.i + j * 100, rota: 1 })));
-S.rd = { taller: 1 }; ok.equal(R.repararTodas(S), 400); R.avanzar(S, 59); ok.equal(R.averiadas(S).length, 400); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
-// Al instante: gasta justo lo indicado, también si ya estaban en reparación
-S.rd = { taller: 15 }; S.naves.forEach(h => { h.rota = 1; }); R.repararTodas(S); R.avanzar(S, 17); ok.equal(R.averiadas(S).length, 400); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
-S.naves.forEach(h => { h.rota = 1; }); R.repararTodas(S); S.ale = R.costeRepTodas(S) + 7; ok.equal(R.repararYaTodas(S), 400); ok.equal(S.ale, 7);
-S.naves[0].rota = 1; S.ale = 0; ok.equal(R.repararYaTodas(S), 0);
+// Taller: de una en una y sin pulsar nada. 1, 2 o 3 minutos según el nivel
+for (const [l, m] of [[1, 1], [5, 1], [6, 2], [10, 2], [11, 3], [15, 3]]) {
+  S = R.nuevo(); S.mis = []; S.naves = con(4, "acorazado", l, 3); S.naves.forEach(h => { h.rota = 1; });
+  R.avanzar(S, m - 0.01); ok.equal(R.averiadas(S).length, 4); ok.equal(S.naves.filter(h => h.rep).length, 1);
+  R.avanzar(S, 0.02); ok.equal(R.averiadas(S).length, 3); ok(Math.abs(R.colaTaller(S)[2].t - 4 * m) < 1e-6); R.avanzar(S, 3 * m); ok.equal(R.averiadas(S).length, 0);
+}
+// Una ausencia larga vacía toda la cola: 400 naves de nivel 5 son 400 minutos
+S = R.nuevo(); S.mis = []; S.naves = con(400, "carguero", 5, 3); S.naves.forEach(h => { h.rota = 1; }); R.avanzar(S, 399.5); ok.equal(R.averiadas(S).length, 1); R.avanzar(S, 1); ok.equal(R.averiadas(S).length, 0);
+// Al instante: 1.000 aleaciones por nave; si no alcanza, las más fuertes primero
+S.naves = con(5, "carguero", 5, 3); S.naves[4].l = 9; S.naves.forEach(h => { h.rota = 1; }); S.ale = 2999; ok.equal(R.repararYaTodas(S), 2); ok(S.ale === 999 && !S.naves[4].rota && R.averiadas(S).length === 3);
+ok(!R.repararYa(S, S.naves[1].i)); S.ale = 4500; ok.equal(R.repararYaTodas(S), 3); ok.equal(S.ale, 1500);
+ok.equal(R.topes(S).ale, 100000);
+// Partida antigua con todas en reparación a la vez: pasa a la cola
+S.naves.forEach(h => { h.rota = 1; h.rep = { t0: S.t, t1: S.t + 40 }; }); R.completar(S); R.avanzar(S, 1); ok.equal(S.naves.filter(h => h.rep).length, 1);
+// Contenedores al momento, hasta llenar la bahía o agotar la materia
+S = R.nuevo(); S.rd = { planta: 0 }; S.mat[0] = 350; ok.equal(R.crear(S, "acorazado", 0, 10), 3); ok.equal(S.mat[0], 50); ok(S.cont.every(c => R.abrir(S, c.i))); ok.equal(R.ocupadas(S, "acorazado"), 3);
+S.mat[0] = 1e6; ok.equal(R.crear(S, "acorazado", 0, 100), 97); ok.equal(R.crear(S, "acorazado", 0), 0);
+S.rd = { planta: 15 }; ok.equal(R.costeCont(S, 2), 840);
+// Tiempos de Fusion Fleet: 5 minutos de ida como máximo, 10 de acción y la vuelta
 // Bahías de 100 desde el principio
 for (const k in R.NAVES) ok.equal(R.bahia(R.nuevo(), k), 100);
 // Piezas: abrir, montar y desmontar no crea ni pierde ninguna
@@ -70,6 +82,7 @@ S = flota(100); let fl = R.mejores(S, "combate", 1); ok(fl.length === 10 && fl.e
 fl = R.flotilla(S, "combate", 1, []); ok(fl.length === 1 && fl[0].s.length === 10); fl = R.flotilla(S, "combate", 1, fl); ok(new Set(ids(fl)).size === 20);
 for (let j = 0; j < 12; j++) fl = R.flotilla(S, "combate", 1, fl); ok.equal(ids(fl).length, 100);
 ok.equal(R.mejores(S, "combate", 6).length, 0);                                  // el nivel 5 no alcanza la velocidad del sector 6
+S = flota(20, 5, 1); { const p = R.previsto(S, "combate", 5, R.mejores(S, "combate", 1)), v = R.previsto(S, "combate", 1, R.mejores(S, "combate", 1)); ok(p.av && p.min <= 20); ok(Math.abs(v.min - (10 + 10 * 100 / v.vp)) < 1e-9); }
 S = flota(9); ok.equal(R.lanzar(S, "combate", 1, R.mejores(S, "combate", 1)), null); ok.equal(R.lanzar(S, "exploracion", 1, R.mejores(S, "exploracion", 1)), null);
 // El informe espera: las naves no vuelven hasta decidir. Combatir y retirarse terminan siempre
 for (let j = 0; j < 60; j++) for (const k of ["combate", "exploracion", "asedio", "hallazgo", "transporte"]) {
