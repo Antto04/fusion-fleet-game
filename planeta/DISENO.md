@@ -42,7 +42,7 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 
 ## Misiones
 
-Cada una admite solo un tipo de nave, en flotillas de 10 y con 100 naves como máximo. Todas deben alcanzar la velocidad del sector.
+Cada una admite solo un tipo de nave, en flotillas de 10 y con 100 naves como máximo. Todas deben alcanzar la velocidad del sector; los exploradores, su nivel.
 
 | Misión | Nave | Rival | Recompensa |
 |---|---|---|---|
@@ -50,14 +50,15 @@ Cada una admite solo un tipo de nave, en flotillas de 10 y con 100 naves como m�
 | Combate | Cazas, 10 | Siempre | Escombros, materia y rescates (20%) |
 | Hallazgo | Cazas, 10, y partes | Flota de élite | Nave del nivel del sector, escombros y materia |
 | Transporte | Cargueros | No | Plasma o aleaciones: 20 × nivel^0,8 × estrellas por carguero, +12% por sector |
-| Investigación | Exploradores | No | Una pieza por explorador y otra según su escaneo; nave abandonada con un 5% × escaneo |
+| Investigación | Exploradores | No | Por explorador: una pieza con probabilidad igual a su escaneo en exploración, y una nave abandonada igual a su escaneo en combate |
 | Asedio | Acorazados | Entre el 50% y el 90% de los acorazados enviados | Escombros |
 
 - **Cazas:** enemigos, escombros y materia son los de Fusion Fleet. Escombros: 5 × nivel de cada rival destruido, +5% por sector (sin ese extra en exploración), también en la derrota. Materia: 10 × (sector − 1) más 0-20; 80 + 20 × (sector − 6) más 0-40; 400 + 100 × (sector − 11) más 0-200.
 - **Asedio:** 30 × nivel de cada acorazado destruido, +5% por sector.
 - **Fases:** ida, informe de escaneo (combatir o retirarse) si hay rival, acción y regreso. Los resultados se recogen solos y quedan en Informes.
 - **Averías:** las naves vencidas vuelven averiadas en lugar de perderse.
-- **Naves abandonadas:** cazas (bahía de rescate) o naves enteras (su bahía). Si no caben, se convierten en piezas o escombros.
+- **Exploradores:** sus únicas estadísticas son los dos escaneos de Fusion Fleet según nivel y estrellas (exploración 52-100% y combate 4-100%, por el multiplicador de estrellas). Desde el 100% el hallazgo es seguro. No luchan ni defienden. El sector pide exploradores de su mismo nivel o superior.
+- **Naves abandonadas:** los cuatro tipos, a partes iguales, con los pesos de nivel y estrellas de Fusion Fleet y sin superar el nivel del sector; en los cazas se sortea cada pieza. Los cazas van a la bahía de rescate y las demás a la suya. Si no caben, se convierten en piezas o escombros.
 - **Automatización:** repite la misión. Solo combate si no se prevén averías; se detiene si las hay, si falta algún requisito o a las 48 horas sin entrar.
 
 ## Edificios y piezas

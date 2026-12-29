@@ -101,13 +101,19 @@ for (let j = 0; j < 60; j++) for (const k of Object.keys(R.MISIONES)) {
   if (m.enc) { R.avanzar(S, 5000); ok.equal(S.mis.length, 1); const v = R.informe(S, m); ok(v.N === m.en.length); if (j % 2) ok(R.retirarse(S, m.i)); else ok(R.combatir(S, m.i)); ok(!R.combatir(S, m.i)); }
   else ok(Math.abs(m.t2 - m.t0 - (M.larga ? 60 : 10 + 2 * ida)) < 1e-6);
   const ev = m.ev || 0; R.avanzar(S, 60); ok.equal(S.mis.length, 0); ok(S.naves.every(h => !h.mis)); const x = S.inf[0]; ok.equal(x.k, k);
-  ok.equal(total(S), e0 + x.pz.length + 5 * (x.res + (x.el ? 1 : 0)));              // solo entran piezas halladas, rescates y élite
+  ok.equal(total(S), e0 + x.pz.length + 5 * (x.res + (x.el ? 1 : 0) + (x.nv || []).filter(y => y[0] === "caza").length));              // solo entran piezas halladas, rescates y élite
   ok.equal(S.esc - esc0, R.escombrosDe(k, 3, ev) + (k === "investigacion" ? x.b.esc || 0 : 0));
   const dm = S.mat[0] - m0[0]; if (!M.larga && x.win) ok(dm >= 20 && dm <= 40); else ok.equal(dm, 0);
-  if (k === "transporte") ok(x.b.ale > 0); if (k === "investigacion") ok(x.pz.length >= 12 && S.naves.length === n0 + x.res + x.nv.length);
+  if (k === "transporte") ok(x.b.ale > 0); if (k === "investigacion") { ok(x.pz.length <= 12 && x.nv.length <= 12 && x.nv.every(y => y[1] <= 3) && x.pz.every(y => y[1] <= 3)); ok.equal(S.naves.length, n0 + x.nv.length - (x.dc || 0) - (x.dg || 0)); }
   if (k === "hallazgo") { ok.equal(S.pi, x.dec === "r" ? pi : pi - 30); if (x.el) ok(R.enBahia(S, 2).length === 1 && R.enBahia(S, 2)[0].l === 3); }
   if (x.dec === "r") ok(!Object.keys(x.b).length && !x.res);
 }
+// Exploradores: solo dos escaneos. Desde el 100% el hallazgo es seguro; el sector pide su nivel y limita lo hallado
+const ex1 = (l, s) => ({ k: "explorador", l, s }); ok.equal(R.explora(ex1(1, 3)), 52); ok.equal(R.escaneo(ex1(1, 3)), 4); ok.equal(R.explora(ex1(15, 5)), 120); ok.equal(R.escaneo(ex1(15, 1)), 50); ok.equal(R.fuerza(ex1(15, 5)), 0);
+const inv = (n, l, s, sn) => { const S = R.nuevo(); S.mis = []; S.naves = con(n, "explorador", l, s); const m = R.lanzar(S, "investigacion", sn, R.mejores(S, "investigacion", sn)); if (!m) return null; R.avanzar(S, 61); return [S, S.inf[0]]; };
+{ const [S1, x] = inv(80, 15, 3, 4); ok(x.pz.length === 80 && x.nv.length === 80 && !x.lost); ok(x.nv.every(y => y[1] <= 4) && x.pz.every(y => y[1] <= 4)); ok.equal(new Set(x.nv.map(y => y[0])).size, 4); ok(R.enBahia(S1, 1).length === 10 && x.dc > 0 && ["carguero", "explorador", "acorazado"].every(k => R.ocupadas(S1, k) <= 100)); ok(S1.naves.filter(h => h.p).every(h => h.p.every(q => q[0] <= 4))); }
+{ let a = 0, b = 0; for (let j = 0; j < 100; j++) { const x = inv(100, 5, 3, 5)[1]; a += x.pz.length; b += x.nv.length; } ok(Math.abs(a / 1e4 - 0.6) < 0.03 && Math.abs(b / 1e4 - 0.2) < 0.03, a + " " + b); }
+ok.equal(inv(10, 5, 5, 6), null); ok(inv(10, 6, 1, 6));
 // Cada misión admite solo su tipo de nave, y no hay límite de misiones a la vez
 S = flota(100, 8); S.naves.push(...con(1, "carguero", 8, 3)); ok.equal(R.lanzar(S, "asedio", 1, [{ s: [2000], f: 0 }]), null); ok.equal(R.lanzar(S, "combate", 1, [{ s: S.naves.slice(-10).map(h => h.i), f: 0 }]), null);
 for (let j = 0; j < 10; j++) ok(R.lanzar(S, "combate", 1, R.flotilla(S, "combate", 1, []))); ok.equal(S.mis.length, 10);

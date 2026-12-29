@@ -17,7 +17,7 @@ function jugar(S) {
   }
   // Renovar flota: si la bahía está llena, retira las naves más flojas
   for (const k of ["carguero", "explorador", "acorazado"]) if (R.ocupadas(S, k) >= R.bahia(S, k)) {
-    const w = S.naves.filter(h => h.k === k && !h.mis && !h.rep).sort((a, b) => R.fuerza(a) - R.fuerza(b))[0];
+    const w = S.naves.filter(h => h.k === k && !h.mis && !h.rep).sort((a, b) => a.l - b.l || a.s - b.s)[0];
     if (w) R.desguazar(S, w.i);
   }
   // Observatorio: escanea el planeta con mejor informe y se queda con su flota
@@ -35,12 +35,14 @@ function jugar(S) {
     for (let sn = tope; sn; sn--) {
       const fl = arma(sn), q = R.previsto(S, k, sn, fl, carg); if (q.av) continue;
       const r = R.riesgoPrevio(S, k, sn, ids(fl)); if (r > 1 && (q.prob > 0.35 || q.prob === 1)) continue;
-      const m = R.lanzar(S, k, sn, fl, { carg, au: auto && k !== "combate" && k !== "hallazgo" ? { c: 0 } : 0 }); if (m) { S.lz = S.lz || {}; S.lz[k] = (S.lz[k] || 0) + 1; S.sec = S.sec || {}; S.sec[k] = (S.sec[k] || 0) + sn; } return m;
+      const m = R.lanzar(S, k, sn, fl, { carg, au: auto && k !== "combate" && k !== "hallazgo" ? { c: 0 } : 0 }); if (m) { S.lz = S.lz || {}; S.lz[k] = (S.lz[k] || 0) + 1; S.sec = S.sec || {}; S.sec[k] = (S.sec[k] || 0) + sn; if (k === "investigacion") { S.iv = S.iv || [0, 0]; S.iv[0] += q.gan.pz; S.iv[1] += q.naves; } } return m;
     }
   };
   const todo = k => sn => R.mejores(S, k, sn), dos = k => sn => R.flotilla(S, k, sn, R.flotilla(S, k, sn, []));
   probar("transporte", todo("transporte"), S.plasma < 1500 ? "plasma" : "ale");
-  probar("investigacion", todo("investigacion"));
+  // Investigación: el sector que más compensa entre nivel y número de exploradores
+  const vale = sn => { const q = R.previsto(S, "investigacion", sn, R.mejores(S, "investigacion", sn)); return q.av ? 0 : sn * (q.gan.pz + 5 * q.naves); };
+  probar("investigacion", todo("investigacion"), "", Array.from({ length: 15 }, (_, i) => i + 1).reduce((a, b) => vale(b) >= vale(a) ? b : a));
   probar("asedio", todo("asedio"));
   probar("exploracion", dos("exploracion")) || probar("exploracion", sn => R.flotilla(S, "exploracion", sn, []));
   if (S.pi >= 10) probar("hallazgo", todo("hallazgo"), "", Math.min(15, Math.floor(S.pi / 10)));
@@ -62,4 +64,5 @@ for (const d of hitos) { const f = tabla[d], m = i => (f.reduce((a, x) => a + x[
 const md = f => (todas.reduce((a, S) => a + f(S), 0) / partidas).toFixed(0);
 console.log("aleaciones gastadas en reparar:", md(S => S.gRep || 0), "| averías:", md(S => S.nr), "| pagadas al instante:", md(S => S.nYa || 0), "| contenedores:", md(S => S.cre || 0), "| ciclos automáticos:", md(S => S.cic || 0), "| fusiones:", md(S => S.fus));
 console.log("misiones:", ["exploracion", "combate", "hallazgo", "transporte", "investigacion", "asedio"].map(k => k + " " + md(S => (S.lz || {})[k] || 0) + " (sector " + (todas.reduce((a, S) => a + ((S.sec || {})[k] || 0), 0) / Math.max(1, todas.reduce((a, S) => a + ((S.lz || {})[k] || 0), 0))).toFixed(1) + ")").join(", "), "| informes:", md(S => S.dec || 0), "retiradas:", md(S => S.ret || 0), "| bahías:", md(S => R.enBahia(S, 1).length), md(S => R.enBahia(S, 2).length));
+console.log("investigación, por misión: " + [0, 1].map(j => (todas.reduce((a, S) => a + S.iv[j], 0) / todas.reduce((a, S) => a + S.lz.investigacion, 0)).toFixed(1)).join(" piezas y ") + " naves");
 console.log("partidas con más de un turno bloqueado al día:", atascos, "de", partidas);
