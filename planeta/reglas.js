@@ -45,7 +45,7 @@
     hallazgo: { n: "Hallazgo", v: "Hallazgo", ic: "🛸", nave: "caza", d: "Flota de élite. Si ganas, consigues una nave del nivel del sector." },
     transporte: { n: "Transporte", v: "Transportar", ic: "📦", nave: "carguero", larga: 1, d: "Recogen plasma para el escudo o aleaciones para reparar." },
     investigacion: { n: "Investigación", v: "Investigar", ic: "🛰️", nave: "explorador", larga: 1, d: "Rastrean zonas de guerra recientes. Cada explorador puede hallar una pieza (su % en 🔎) y también una nave abandonada (su % en ⚔️)." },
-    asedio: { n: "Asedio", v: "Asediar", ic: "🏰", nave: "acorazado", larga: 1, d: "Los mismos rivales que en un combate, pero si ganas los escombros se multiplican por 100." }
+    asedio: { n: "Asedio", v: "Asediar", ic: "🏰", nave: "acorazado", larga: 1, d: "Los mismos rivales que en un combate, pero si ganas los escombros se multiplican por 10." }
   };
 
   const sortear = pesos => {
@@ -74,7 +74,7 @@
   }
   // Los dos escaneos de Fusion Fleet, por nivel y estrellas: en exploración (pieza) y en combate (nave abandonada)
   const explora = h => h.p ? ESCANEO[h.p[4][0] - 1] * MULT[h.p[4][1] - 1] : h.k === "explorador" ? ESCANEO[h.l - 1] * mult(h) : 0;
-  const carga = h => 20 * Math.pow(h.l, 0.8) * mult(h);
+  const carga = h => 10 * h.l * mult(h);        // plasma o aleaciones por viaje
   const escaneo = h => TABLA[4][h.l - 1] * mult(h);
   const seguro = p => Math.min(1, p / 100);     // a partir del 100%, hallazgo asegurado
   const grupo = sector => sector <= 5 ? 0 : sector <= 10 ? 1 : 2;
@@ -440,15 +440,15 @@
   const costePartes = sn => 10 * sn;
   // Materia de Fusion Fleet: [grupo, mínimo, máximo] por misión lograda
   const materiaDe = sn => { const g = grupo(sn), lo = [10 * (sn - 1), 80 + 20 * (sn - 6), 400 + 100 * (sn - 11)][g]; return [g, lo, lo + [20, 40, 200][g]]; };
-  // Escombros: 5 por nivel de cada rival destruido y un 5% más por sector (en exploración, sin extra). Un asedio ganado los multiplica por 100
-  const escombrosDe = (k, sn, ev, gana) => Math.round((k === "asedio" && gana ? 100 : 1) * 5 * ev * (k === "exploracion" ? 1 : 1 + 0.05 * sn));
+  // Escombros: 5 por nivel de cada rival destruido y un 5% más por sector (en exploración, sin extra). Un asedio ganado los multiplica por 10
+  const escombrosDe = (k, sn, ev, gana) => Math.round((k === "asedio" && gana ? 10 : 1) * 5 * ev * (k === "exploracion" ? 1 : 1 + 0.05 * sn));
 
   function previsto(S, k, sn, fl, carg) {
     const M = MISIONES[k], ids = idsDe(fl), hs = busca(S, ids), b = potenciador(S), gan = {}, rq = velocidad(sn), llenas = fl.filter(f => f.s.length === FLOTILLA).length;
     const vel = hs.length ? Math.min(...hs.map(h => unidad(h)[0])) : 0, vp = hs.length ? Math.min(...hs.map(h => unidad(h, b)[0])) : rq;
     const min = accion(k) + 2 * ida(k, sn, vp), mat = M.larga && k !== "asedio" ? null : materiaDe(sn); let naves = 0;
     if (k === "combate" || k === "hallazgo" || k === "asedio") gan.esc = escombrosDe(k, sn, rivalesMedios(sn) * sn, true);
-    if (k === "transporte") gan[carg || "ale"] = Math.round((carg === "plasma" ? 20 : 1) * hs.reduce((a, h) => a + carga(h), 0) * (1 + 0.12 * (sn - 1)));
+    if (k === "transporte") gan[carg || "ale"] = Math.round(hs.reduce((a, h) => a + carga(h), 0));
     if (k === "investigacion") { gan.pz = hs.reduce((a, h) => a + seguro(explora(h)), 0); naves = hs.reduce((a, h) => a + seguro(escaneo(h)), 0); }
     if (k === "exploracion") gan.pz = Math.round(fl.filter(f => f.s.length === FLOTILLA).reduce((a, f) => a + Math.min(1, explora(hs.find(h => h.i === insigniaDe(S, k, f)) || hs[0]) / 100), 0));
     const nh = enBahia(S, 2).length + S.mis.filter(m => m.k === "hallazgo").length;

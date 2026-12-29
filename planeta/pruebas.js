@@ -7,6 +7,9 @@ S = R.nuevo(); ok.deepEqual(S.naves.map(h => [h.k, h.l, h.s]), Object.keys(R.NAV
 S.ola.n = 1e9; R.avanzar(S, 60); ok(Math.abs(S.plasma - 99000) < 1e-6); R.avanzar(S, 99 * 60 - 1); ok(R.escudoActivo(S)); R.avanzar(S, 1); ok(!R.escudoActivo(S) && !S.escudoOn);
 // Acorazado: un caza con diez veces la vida y el ataque
 { const [v, a, h, d, e] = R.unidad({ k: "acorazado", l: 7, s: 2 }), c = R.unidad({ k: "caza", p: R.PIEZAS.map(() => [7, 2]) }); ok.deepEqual([v, a, h, d, e], [c[0], c[1] * 10, c[2] * 10, c[3], c[4]]); }
+// Carguero: 10 por nivel y por las estrellas; igual en plasma que en aleaciones y en cualquier sector
+ok.equal(R.carga({ l: 1, s: 3 }), 10); ok.equal(R.carga({ l: 15, s: 5 }), 180);
+for (const [sn, c] of [[1, "ale"], [3, "plasma"]]) { S = R.nuevo(); S.naves = con(10, "carguero", 6, 4); const e = R.previsto(S, "transporte", sn, R.mejores(S, "transporte", sn), c); ok.equal(e.gan[c], 660); }
 // Ataques: 1% más por minuto, unos 12 de media
 { let s = 0; for (let j = 0; j < 20000; j++) { const X = { t: 5, ola: {} }; R.vigilar(X); ok(X.ola.n >= 6 && X.ola.n <= 105); s += X.ola.n - 5; } ok(Math.abs(s / 20000 - 12.2) < 0.3, s / 20000); }
 // Con escudo no pasa nada, ni en meses

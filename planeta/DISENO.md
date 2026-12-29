@@ -17,6 +17,8 @@ Los puntos marcados como **propuesta** aún no están confirmados.
 - **🏗️ Planificación:** los edificios no tienen niveles ni obras. Los mejoran tus piezas de un tipo, y hacen falta 5 (ver «Edificios y piezas»).
 - **Puesto de mando:** no necesita piezas y no limita las misiones a la vez.
 - **Escudo planetario:** encendido, frena cualquier ataque y gasta 1.000 de plasma por hora. El almacén es de 100.000 y se empieza con él lleno. Las alas refuerzan la vida y el ataque de las naves que defienden sin escudo: 5% de base y 1% por nivel.
+- **Vegetación:** el suelo pasa de rojo a verde y brotan plantas según el nivel medio de los edificios.
+- **Bahías:** muestran siempre datos base; el potenciador solo se ve en las misiones y en el informe de escaneo.
 - **Inicio:** un caza, un carguero, un explorador y un acorazado de nivel 1 y 3★, sin misiones en marcha.
 - **Fusión de cargueros, exploradores y acorazados:** mismo tipo y nivel dan una nave de un nivel más. Se necesitan 2 en los niveles 1-5, 3 en los 6-10 y 4 en los 11-14; el 15 es el máximo.
 - **Bahías:** 100 naves por tipo.
@@ -58,9 +60,9 @@ Cada una admite solo un tipo de nave, en flotillas de 10 y con 100 naves como m�
 | Exploración | Cazas, una flotilla completa | 6,6% por sector | Una pieza por flotilla según la insignia, materia, partes de hallazgo y rescates (30%) |
 | Combate | Cazas, 10 | Siempre | Escombros, materia y rescates (20%) |
 | Hallazgo | Cazas, 10, y partes | Flota de élite | Nave del nivel del sector, escombros y materia |
-| Transporte | Cargueros | No | Aleaciones: 20 × nivel^0,8 × estrellas por carguero, +12% por sector. Plasma: 20 veces esa cantidad |
+| Transporte | Cargueros | No | Plasma o aleaciones: 10 × nivel × estrellas por carguero, en cualquier sector |
 | Investigación | Exploradores | No | Por explorador: una pieza con probabilidad igual a su escaneo en exploración, y una nave abandonada igual a su escaneo en combate |
-| Asedio | Acorazados | Los mismos que en combate | Como el combate, con los escombros × 100 si se gana |
+| Asedio | Acorazados | Los mismos que en combate | Como el combate, con los escombros × 10 si se gana |
 
 - **Cazas:** enemigos, escombros y materia son los de Fusion Fleet. Escombros: 5 × nivel de cada rival destruido, +5% por sector (sin ese extra en exploración), también en la derrota. Materia: 10 × (sector − 1) más 0-20; 80 + 20 × (sector − 6) más 0-40; 400 + 100 × (sector − 11) más 0-200.
 - **Acorazados:** las estadísticas de un caza con sus cinco piezas de ese nivel y estrellas, con la vida y el ataque × 10.
@@ -109,16 +111,16 @@ Pesos 100/60/30/15/5, para las estrellas y para el nivel dentro del grupo: 47,6%
 
 ## Ritmo medido
 
-`node planeta/simular.js 30 2`: 2 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00, sin automatizar misiones. Con `7 1 online auto`, una partida que las automatiza, salvo combates y hallazgos.
+`node planeta/simular.js 30 2`: 2 temporadas con un jugador automático que entra cada 3 horas entre las 8:00 y las 23:00, sin automatizar misiones. Con `14 1 online auto`, una partida que las automatiza, salvo combates y hallazgos.
 
 | Día | Poder sin automatizar | Liga | Poder automatizando | Liga |
 |---|---|---|---|---|
-| 1 | 305.005 | Novatos de hierro | 299.993 | Novatos de hierro |
-| 3 | 1.377.173 | Pilotos de bronce | 4.099.523 | Comandantes de platino |
-| 7 | 3.617.313 | Pilotos de oro | 7.296.769 | Destructores supremos |
-| 14 | 5.195.221 | Comandantes de diamante | | |
-| 21 | 6.175.900 | Piratas espaciales | | |
-| 30 | 7.120.007 | Destructores supremos | | |
+| 1 | 244.615 | Novatos de hierro | 523.822 | Novatos de hierro |
+| 3 | 1.206.955 | Pilotos de bronce | 2.190.266 | Pilotos de plata |
+| 7 | 2.901.657 | Pilotos de plata | 4.349.887 | Comandantes de platino |
+| 14 | 4.150.495 | Comandantes de platino | 6.107.921 | Piratas espaciales |
+| 21 | 4.853.099 | Comandantes de platino | | |
+| 30 | 5.650.406 | Comandantes de diamante | | |
 
 Con tan pocas partidas, las cifras son orientativas.
 
